@@ -35,10 +35,21 @@ use_viz_debugger = false
 v8_enable_debugging_features = false
 v8_enable_verification_features = false
 
-# === Retained Capabilities ===
-# Printing is retained.
-enable_printing = true
-enable_basic_print_dialog = true
+# === Printing & WebRTC Trimming ===
+# Note: On M160 desktop builds, `enable_printing` / `enable_print_preview` are
+# asserted by desktop guest_view/printing targets, so Print Preview & Printing
+# are disabled at runtime/UI/pak via `is_lite_client = true`, while CUPS and
+# Out-of-Process Printing are stripped at compile time.
+use_cups = false
+enable_oop_printing = false
+
+# WebRTC & optional codecs trimming (OpenH264, gRPC, benchmarks, dav1d/AV1)
+rtc_use_h264 = false
+media_use_openh264 = false
+rtc_enable_grpc = false
+rtc_enable_google_benchmarks = false
+rtc_use_catapult_histograms = false
+enable_dav1d_decoder = false
 
 # === L1: Trimmed Capabilities via Official GN Flags ===
 # Note: On M160 desktop builds, several platform-default flags (`enable_pdf`,

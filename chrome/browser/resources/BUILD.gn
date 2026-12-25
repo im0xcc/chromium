@@ -542,7 +542,6 @@ repack("dev_ui_paks") {
     "$root_gen_dir/components/net_export_resources.pak",
     "$root_gen_dir/components/policy_resources.pak",
     "$root_gen_dir/content/browser/resources/media/media_internals_resources.pak",
-    "$root_gen_dir/content/browser/webrtc/resources/webrtc_internals_resources.pak",
     "$root_gen_dir/content/gpu_resources.pak",
     "$root_gen_dir/content/indexed_db_resources.pak",
     "$root_gen_dir/content/network_errors_resources.pak",
@@ -553,6 +552,7 @@ repack("dev_ui_paks") {
 
   if (!is_lite_client) {
     sources += [
+      "$root_gen_dir/content/browser/webrtc/resources/webrtc_internals_resources.pak",
       "$root_gen_dir/chrome/browser_actuator_internals_resources.pak",
       "$root_gen_dir/chrome/context_hub_resources.pak",
       "$root_gen_dir/chrome/family_link_user_internals_resources.pak",

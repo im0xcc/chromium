@@ -159,13 +159,15 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
                   .remove_if(is_pwa),
               Item(IDS_SHARE_MAC)
                   .remove_if(is_pwa),
-              Item().is_separator(),
+              Item().is_separator()
+                  .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
               Item(IDS_PRINT)
-                  .command_id(IDC_PRINT),
+                  .command_id(IDC_PRINT)
+                  .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
               Item(IDS_PRINT_USING_SYSTEM_DIALOG_MAC)
                   .command_id(IDC_BASIC_PRINT)
                   .is_alternate()
-                  .remove_if(is_pwa),
+                  .remove_if(is_pwa || BUILDFLAG(IS_LITE_CLIENT)),
           })
           .Build();
   // clang-format on

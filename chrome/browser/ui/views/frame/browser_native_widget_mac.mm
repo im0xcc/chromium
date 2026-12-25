@@ -153,6 +153,7 @@ int GetGlassCornerPadding() {
 
 }  // namespace
 
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
 // NSGlassEffectView intercepts hit testing even when added below the
 // WebContents NSViews. Returning nil here lets clicks pass through to the
 // sibling subviews that are supposed to receive them.
@@ -165,6 +166,7 @@ API_AVAILABLE(macos(26.0))
   return nil;
 }
 @end
+#endif
 
 @interface OpaqueFrameBackgroundView : NSView
 @end
@@ -1085,6 +1087,7 @@ void BrowserNativeWidgetMac::UpdateGlassEligibility(bool is_glass_eligible) {
     return;
   }
 
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
   if (@available(macOS 26.0, *)) {
     GetNSWindowHost()->SetLayerAndCompositorOpaque(false);
     [ns_window setOpaque:NO];
@@ -1134,6 +1137,7 @@ void BrowserNativeWidgetMac::UpdateGlassEligibility(bool is_glass_eligible) {
     UpdateBackgroundGeometry();
     UpdateBackgroundColor();
   }
+#endif
 }
 
 void BrowserNativeWidgetMac::UpdateBackgroundGeometry() {

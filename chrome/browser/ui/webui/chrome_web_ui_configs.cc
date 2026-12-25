@@ -295,8 +295,8 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<SiteEngagementUIConfig>());
   map.AddWebUIConfig(std::make_unique<UsbInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<VersionUIConfig>());
-  map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
 #if !BUILDFLAG(IS_LITE_CLIENT)
+  map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
   map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<browser_actuator::BrowserActuatorInternalsUIConfig>());
@@ -441,9 +441,9 @@ void RegisterChromeWebUIConfigs() {
       std::make_unique<extensions::ZeroStatePromoControllerConfig>());
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS) && !BUILDFLAG(IS_LITE_CLIENT)
 
-#if BUILDFLAG(ENABLE_PRINT_PREVIEW)
+#if BUILDFLAG(ENABLE_PRINT_PREVIEW) && !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<printing::PrintPreviewUIConfig>());
-#endif  // BUILDFLAG(ENABLE_PRINT_PREVIEW)
+#endif  // BUILDFLAG(ENABLE_PRINT_PREVIEW) && !BUILDFLAG(IS_LITE_CLIENT)
 
 #if BUILDFLAG(CHROME_ROOT_STORE_CERT_MANAGEMENT_UI)
   map.AddWebUIConfig(std::make_unique<CertificateManagerUIConfig>());

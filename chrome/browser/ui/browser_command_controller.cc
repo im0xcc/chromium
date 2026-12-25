@@ -1650,11 +1650,18 @@ void BrowserCommandController::UpdatePrintingState() {
     return;
   }
 
+#if BUILDFLAG(IS_LITE_CLIENT)
+  command_updater_->UpdateCommandEnabled(IDC_PRINT, false);
+#if BUILDFLAG(ENABLE_PRINTING)
+  command_updater_->UpdateCommandEnabled(IDC_BASIC_PRINT, false);
+#endif
+#else
   command_updater_->UpdateCommandEnabled(IDC_PRINT, CanPrint(browser_));
 #if BUILDFLAG(ENABLE_PRINTING)
   command_updater_->UpdateCommandEnabled(IDC_BASIC_PRINT,
                                          CanBasicPrint(browser_));
 #endif
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 void BrowserCommandController::UpdateGlicState() {

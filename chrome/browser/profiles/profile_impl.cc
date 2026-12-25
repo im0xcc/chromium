@@ -33,6 +33,7 @@
 #include "base/supports_user_data.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/task_traits.h"
+#include "build/lite_client_buildflags.h"
 #include "base/task/thread_pool.h"
 #include "base/threading/scoped_blocking_call.h"
 #include "base/threading/thread_restrictions.h"
@@ -426,12 +427,15 @@ void ProfileImpl::RegisterProfilePrefs(
                                std::string());
 
 #if BUILDFLAG(ENABLE_PRINTING)
-  registry->RegisterBooleanPref(prefs::kPrintingEnabled, true);
+  registry->RegisterBooleanPref(prefs::kPrintingEnabled,
+                                !BUILDFLAG(IS_LITE_CLIENT));
 #endif  // BUILDFLAG(ENABLE_PRINTING)
 #if BUILDFLAG(ENABLE_OOP_PRINTING)
-  registry->RegisterBooleanPref(prefs::kOopPrintDriversAllowedByPolicy, true);
+  registry->RegisterBooleanPref(prefs::kOopPrintDriversAllowedByPolicy,
+                                !BUILDFLAG(IS_LITE_CLIENT));
 #endif
-  registry->RegisterBooleanPref(prefs::kPrintPreviewDisabled, false);
+  registry->RegisterBooleanPref(prefs::kPrintPreviewDisabled,
+                                BUILDFLAG(IS_LITE_CLIENT));
   registry->RegisterStringPref(
       prefs::kPrintPreviewDefaultDestinationSelectionRules, std::string());
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)

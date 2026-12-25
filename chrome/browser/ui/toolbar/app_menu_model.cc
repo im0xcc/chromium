@@ -2372,9 +2372,11 @@ void AppMenuModel::Build() {
   CreateZoomMenu();
   AddSeparator(ui::NORMAL_SEPARATOR);
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
   AddItemWithStringIdAndVectorIcon(
       this, IDC_PRINT, IDS_PRINT,
       features::IsRoundedIconsEnabled() ? kPrintIcon : kPrintMenuOldIcon);
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
   if (glic::GlicEnabling::IsEnabledForProfile(browser_->GetProfile())) {
     AddItemWithStringIdAndVectorIcon(this, IDC_OPEN_GLIC,

@@ -54,6 +54,7 @@ BASE_FEATURE(kShowMacRenderPassDrawQuadBorders,
              base::FEATURE_DISABLED_BY_DEFAULT);
 #endif
 
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
 // Use the CALayer contentsHeadroom attribute, if available.
 BASE_FEATURE(kUseCALayerContentsHeadroom, base::FEATURE_ENABLED_BY_DEFAULT);
 
@@ -65,6 +66,7 @@ bool UseCALayerContentsHeadroom() {
   }
   return false;
 }
+#endif
 
 // Computes the CALayer `cornerRadius` (in `rrect` units) and `maskedCorners`
 // for `rrect` if it can be represented natively by CALayer (no rounded corners,
@@ -1442,6 +1444,7 @@ void CARendererLayerTree::ContentLayer::CommitContentsToCA(
         NOTREACHED();
     }
 
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
     if (UseCALayerContentsHeadroom()) {
       if (@available(macOS 26, iOS 26, *)) {
         float max_hdr_headroom = gfx::ToneMapUtil::GetMaxHdrHeadroom(
@@ -1460,6 +1463,7 @@ void CARendererLayerTree::ContentLayer::CommitContentsToCA(
         }
       }
     }
+#endif
   }
 
   if (update_contents_rect) {

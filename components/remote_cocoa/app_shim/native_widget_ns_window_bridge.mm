@@ -119,11 +119,13 @@ bool IsBackgroundEffectView(NSView* view) {
     return true;
   }
 
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
   if (@available(macOS 26, *)) {
     if ([view isKindOfClass:[NSGlassEffectView class]]) {
       return true;
     }
   }
+#endif
 
   if ([view.identifier
           isEqualToString:remote_cocoa::kOpaqueFrameBackgroundViewIdentifier]) {

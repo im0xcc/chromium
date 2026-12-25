@@ -590,7 +590,7 @@ template("chrome_extra_paks") {
       deps += [ "//chrome/browser/resources/pdf:resources" ]
     }
 
-    if (enable_print_preview) {
+    if (enable_print_preview && !is_lite_client) {
       sources += [ "$root_gen_dir/chrome/print_preview_resources.pak" ]
       if (is_chromeos) {
         deps += [ "//chrome/browser/resources/ash/print_preview:resources" ]

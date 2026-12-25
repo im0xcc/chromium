@@ -648,6 +648,8 @@ void SetRuntimeFeaturesDefaultsAndUpdateFromArgs(
       "TextDetector",
       "EyeDropperAPI",
       "DigitalGoods",
+      "GetDisplayMedia",
+      "MediaCapture",
   };
   for (const char* feature : kLiteClientDisabledBlinkFeatures) {
     WebRuntimeFeatures::EnableFeatureFromString(feature, false);

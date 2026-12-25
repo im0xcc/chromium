@@ -3,7 +3,7 @@
 - **工作分支**：`lite-client`（基于 `trim` / `fork/main` @ `1c61649f2f` 切出）
 - **基线版本**：Chromium `160.0.8191.0`
 - **目标平台**：macOS Universal（`arm64` + `x64`）
-- **产品形态**：保留完整浏览器基础体验（标签页、地址栏、下载、历史、书签、设置、原生打印、WebRTC），对其余可裁剪的编译参数、资源 `.pak`、macOS 预装数据、后台服务、UI/WebUI 与非核心 Web API 做尽可能彻底的裁剪。
+- **产品形态**：保留完整浏览器基础体验（标签页、地址栏、下载、历史、书签、设置），对其余可裁剪的编译参数、资源 `.pak`、macOS 预装数据、打印、WebRTC、后台服务、UI/WebUI 与非核心 Web API 做尽可能彻底的裁剪。
 
 ---
 
@@ -12,8 +12,8 @@
 | 类别 | 功能 | 策略 | 实现方式 |
 |---|---|---|---|
 | **保留** | 标签页 / 地址栏 / 下载 / 历史 / 书签 / 设置 | 保留 | 默认核心能力及核心 WebUI |
-| **保留** | 打印（Printing） | 保留（原生系统打印） | `enable_printing = true`、`enable_basic_print_dialog = true`（因关闭 PDFium，自动关闭 Print Preview，使用 macOS 原生打印对话框） |
-| **保留** | WebRTC 音视频通话 | 保留 | 保留 WebRTC、开源编解码（VP8/VP9/AV1/Opus）及 `chrome://webrtc-logs`、`chrome://webrtc-internals` |
+| **编译期 + 运行时裁剪** | 打印（Printing / Print Preview / CUPS / 进程外打印） | GN 裁剪 + 运行时/UI/pak 全禁 | `use_cups = false`、`enable_oop_printing = false`；`prefs::kPrintingEnabled = false`、`kPrintPreviewDisabled = true`；移除菜单/快捷键、`PrintPreviewUIConfig` 与 `print_preview_resources.pak` |
+| **编译期 + 运行时裁剪** | WebRTC 音视频通话 & AV1 解码 | GN 裁剪 + Web API/WebUI/pak 禁用 | `rtc_use_h264 = false`、`media_use_openh264 = false`、`rtc_enable_grpc = false`、`rtc_enable_google_benchmarks = false`、`rtc_use_catapult_histograms = false`、`enable_dav1d_decoder = false`；关闭 `GetDisplayMedia`/`MediaCapture`、WebRTC 日志、`WebRtcLogsUIConfig` 与 `webrtc_internals_resources.pak` |
 | **编译期裁剪** | 专有编解码、HEVC/Dolby Vision/HLS/DTS/IAMF/AC4/JXL 与 Widevine DRM / Library CDM | GN 开关关闭 | `proprietary_codecs = false`、`ffmpeg_branding = "Chromium"`、`enable_widevine = false`、`enable_library_cdms = false`、`enable_jxl_decoder = false` 等 |
 | **编译期裁剪** | mDNS / Service Discovery / Cast Media Remoting / Reporting / VR / OpenXR / Paint Preview / BiDi Mapper / Chrome Notifications / Downgrade / Updater / Compute Pressure / Kerberos / WebNN Runtime / Shape Detection / Enterprise Local Analysis & Proxy / WebUI V8 Code Cache / PDF Save to Drive | GN 开关关闭 | 见 `tools/lite_client/args_common.gn`（已通过 `arm64` + `x64` 实机 `gn gen` 校验） |
 | **资源与打包裁剪** | DevTools 前端 `.pak`（`devtools_resources.pak`）、70+ 个冗余功能/内部调试 WebUI `.pak`、200+ 个非目标 `.lproj` 语言包、macOS 预装 MEI/IWA 数据 | `chrome_paks.gni` / `resources/BUILD.gn` / `chrome/BUILD.gn` / `locales.gni`（`shipped_pak_locales`）排除 | **实测** `resources.pak` 从 **35 MB → 9.9 MB（-72%）**；语言包从 **50 MB（228 个 `.lproj`）→ 1.16 MB（仅 `en` + `zh_CN` 2 个，-97.7%）** |
@@ -45,7 +45,7 @@
 | `chrome/browser/resources/BUILD.gn` | 修改 | 在 `dev_ui_paks` 中跳过打包体积最大的 `devtools_resources.pak` 及 34 个已裁掉的内部调试 `.pak`（保留 `webrtc_internals`、`net_internals`、`download_internals`、`gpu`、`media_internals` 等核心诊断页） |
 | `chrome/chrome_paks.gni` | 修改 | `chrome_repack_locales` 改用 `shipped_pak_locales` / `shipped_locales_as_apple_outputs`；`chrome_repack_percent` 与 `chrome_extra_paks` 跳过打包 50+ 个已裁剪功能/WebUI `.pak` |
 | `chrome/BUILD.gn` | 修改 | 为 `cdm_paths.gni` 补齐 `if (enable_library_cdms)` 守卫；macOS `chrome_app_strings` 改用 `shipped_pak_locales`；`chrome_framework` 跳过打包 `mei_preload` 与 `isolated_web_apps/key_distribution/preload`；`chrome_dll` 跳过 `blink_devtools_frontend_resources` |
-| `base/process/launch_mac.cc`、`base/process/process_metrics_apple.mm` | 修改 | 兼容本机 Xcode 16.4（macOS 15.5 SDK）缺少 macOS 26 新符号（`posix_spawn_file_actions_addchdir`、`HOST_VM_INFO64_REV2_COUNT`）的条件守卫 |
+| `base/process/launch_mac.cc`、`base/process/process_metrics_apple.mm`、`skia/ext/skia_utils_mac.mm`、`ui/display/mac/screen_utils_mac.mm`、`chrome/browser/ui/views/frame/browser_native_widget_mac.mm`、`components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm`、`ui/accelerated_widget_mac/ca_renderer_layer_tree.mm`、`device/fido/mac/icloud_keychain_sys.mm` | 修改 | 兼容本机 Xcode 16.4（macOS 15.5 SDK）缺少 macOS 26/26.2 新符号（`posix_spawn_file_actions_addchdir`、`HOST_VM_INFO64_REV2_COUNT`、`kCGImageByteOrder32Host`、`NSScreen.CGDirectDisplayID`、`NSGlassEffectView`、`CALayer.contentsHeadroom`、`isDeviceConfiguredForPasskeys`）的条件守卫 |
 | `tools/lite_client/args_common.gn` | 新增 | 共享 GN 参数（90+ 项发布优化与功能裁剪参数，已逐项核实 M160 `declare_args` 与 `assert`） |
 | `tools/lite_client/args_mac_arm64.gn` | 新增 | macOS Apple Silicon (`arm64`) GN 配置 |
 | `tools/lite_client/args_mac_x64.gn` | 新增 | macOS Intel (`x64`) GN 配置 |
@@ -55,6 +55,8 @@
 
 | 模块 | 修改文件 | 修改内容 |
 |---|---|---|
+| **Printing 打印禁用** | `chrome/browser/profiles/profile_impl.cc`、`chrome/browser/profiles/BUILD.gn`、`chrome/browser/ui/browser_command_controller.cc`、`chrome/browser/ui/toolbar/app_menu_model.cc`、`chrome/browser/ui/cocoa/main_menu_builder.mm` | `kPrintingEnabled = false`、`kPrintPreviewDisabled = true`；禁用 `IDC_PRINT` / `IDC_BASIC_PRINT` 与菜单入口；跳过 `print_preview_resources.pak` 与 `PrintPreviewUIConfig` |
+| **WebRTC 裁剪** | `chrome/browser/ui/browser_ui_prefs.cc`、`chrome/browser/ui/webui/chrome_web_ui_configs.cc`、`chrome/browser/resources/BUILD.gn`、`content/child/runtime_features.cc` | 关闭 `kWebRtcTextLogCollectionAllowed`、`WebRtcLogsUIConfig`、`webrtc_internals_resources.pak`、`GetDisplayMedia`、`MediaCapture`；GN 侧关闭 OpenH264 / gRPC / benchmarks / dav1d |
 | **DevTools** | `chrome/browser/devtools/devtools_window.cc`、`chrome/browser/devtools/BUILD.gn` | `DevToolsWindow::AllowDevToolsFor()` 两个重载直接返回 `false` |
 | **Extensions** | `chrome/browser/extensions/chrome_extension_system.cc`、`chrome/browser/extensions/BUILD.gn` | `ChromeExtensionSystem::Shared::Init()` 强制 `extensions_enabled = false` 且 `autoupdate_enabled = false` |
 | **PDF 外部打开** | `chrome/browser/plugins/plugin_prefs_factory.cc`、`chrome/browser/plugins/BUILD.gn` | `prefs::kPluginsAlwaysOpenPdfExternally` 默认设为 `true`（关闭内置 PDF 查看，改为下载/系统预览打开） |

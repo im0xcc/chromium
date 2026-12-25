@@ -9,12 +9,17 @@ namespace display {
 NSScreen* GetNSScreenFromDisplayID(CGDirectDisplayID display_id) {
   for (NSScreen* screen in NSScreen.screens) {
     CGDirectDisplayID screen_display_id = kCGNullDirectDisplay;
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
     if (@available(macOS 26, *)) {
       screen_display_id = screen.CGDirectDisplayID;
     } else {
       screen_display_id =
           [screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue];
     }
+#else
+    screen_display_id =
+        [screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue];
+#endif
     if (screen_display_id == display_id) {
       return screen;
     }
