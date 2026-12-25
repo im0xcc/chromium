@@ -119,7 +119,36 @@ A trimmed feature typically spans up to 6 layers. Look up the module in
 
 ---
 
-## Workflow 5: Build, Verify & Document
+## Workflow 5: Replace App Icons Thoroughly (All 5 Layers)
+
+On macOS M160, replacing only `app.icns` does NOT update the Dock/Finder icon
+because `app-Info.plist` sets `CFBundleIconName = AppIcon` (read from
+`Assets.car`). Always replace all 5 layers:
+
+1. Run the zero-dependency Swift generator on any 1024×1024 full-bleed PNG/JPG:
+   ```bash
+   swift tools/lite_client/update_icons.swift path/to/master_1024.png
+   ```
+   This updates `app.icns`, `Assets.xcassets`, compiled `Assets.car` (via
+   `xcrun actool`), `chrome/app/theme/{chromium,default_{100,200}_percent/chromium}/*`,
+   and `components/resources/default_{100,200}_percent/chromium/*` (both
+   `Chromium.app` and `Chromium Helper (Alerts).app` pick up `app.icns` +
+   `Assets.car` automatically).
+2. If the silhouette changed, also update the SVG & Skia vector icons listed in
+   [trimming_map.md](./references/trimming_map.md):
+   `chrome/app/theme/chromium/product_logo{,_animation}.svg`,
+   `components/vector_icons/chromium/{product,product_refresh}.icon`, and
+   `chrome/app/vector_icons/chrome_product.icon`.
+3. Rebuild incrementally (`autoninja -C out/LiteArm64 -j 6 chrome`) and refresh
+   macOS LaunchServices icon cache:
+   ```bash
+   touch out/LiteArm64/Chromium.app
+   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f out/LiteArm64/Chromium.app
+   ```
+
+---
+
+## Workflow 6: Build, Verify & Document
 
 1. **Validate GN on both architectures** (whenever `.gn`/`.gni` files change):
    ```bash

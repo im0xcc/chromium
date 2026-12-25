@@ -11,6 +11,8 @@
 | macOS build & universalizer script | `tools/lite_client/build_mac_universal.sh` |
 | Pak & bundle trimming | `chrome/chrome_paks.gni`, `chrome/browser/resources/BUILD.gn`, `chrome/BUILD.gn` |
 | Master documentation | `docs/lite_client_trimming.md` |
+| Icon generator & master artwork | `tools/lite_client/update_icons.swift`, `tools/lite_client/icon_source/` |
+| macOS app icons (5 layers) | `chrome/app/theme/chromium/mac/{app.icns,Assets.car,Assets.xcassets/*}`, `chrome/app/theme/chromium/product_logo*`, `chrome/app/theme/default_{100,200}_percent/chromium/*`, `components/resources/default_{100,200}_percent/chromium/*`, `components/vector_icons/chromium/{product,product_refresh}.icon`, `chrome/app/vector_icons/chrome_product.icon` |
 
 ## 2. Trimmed Modules -> Exact Source Locations
 

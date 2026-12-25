@@ -49,6 +49,8 @@
 | `tools/lite_client/args_mac_arm64.gn` | 新增 | macOS Apple Silicon (`arm64`) GN 配置 |
 | `tools/lite_client/args_mac_x64.gn` | 新增 | macOS Intel (`x64`) GN 配置 |
 | `tools/lite_client/build_mac_universal.sh` | 新增 | 一键构建脚本（支持 `--gn-only`、`--arm64-only` 及默认 `arm64 + x64` 编译并调用 `chrome/installer/mac/universalizer.py` 合并 Universal `.app`；默认 `JOBS=6` 适配 24 GB 内存环境，可通过 `JOBS=N` 覆盖） |
+| `tools/lite_client/update_icons.swift`、`tools/lite_client/icon_source/*` | 新增 | 零依赖 macOS 全量图标替换脚本（调用 CoreGraphics/CoreText/`iconutil`/`xcrun actool`），从单一 1024×1024 主图一键生成并替换全部 5 层共 38 个图标文件 |
+| `chrome/app/theme/chromium/mac/{app.icns,Assets.car,Assets.xcassets/*}`、`chrome/app/theme/chromium/product_logo*`、`chrome/app/theme/default_{100,200}_percent/chromium/*`、`components/resources/default_{100,200}_percent/chromium/*`、`components/vector_icons/chromium/{product,product_refresh}.icon`、`chrome/app/vector_icons/chrome_product.icon` | 修改 | 全量 5 层程序图标替换（Dock/Finder/Alerts Helper 系统图标、UI 1x/2x 位图、状态栏单色模板图标、`chrome://version` 大 Logo 与内置页 Favicon、SVG 及 Skia `.icon` 矢量图标） |
 
 ### 3.2 核心功能、AI/ML 与后台网络源码裁剪（均受 `BUILDFLAG(IS_LITE_CLIENT)` 控制）
 
@@ -145,6 +147,17 @@
 
 > 在 Apple M4（10 核 / 24 GB 内存）上，使用 `-j 6` 执行单架构 Official+ThinLTO Release 全量构建耗时约 2～3 小时；二次增量重链因 ThinLTO 缓存生效仅需 ~1 分钟。双架构 Universal 建议夜间执行。
 
+### 5.3 替换自定义程序图标
+
+准备任意 1024×1024 全出血主图，执行一键脚本即可更新全部 5 层图标（含重新编译 `Assets.car` 与 `app.icns`），随后增量编译并刷新 macOS 图标缓存：
+
+```bash
+swift tools/lite_client/update_icons.swift path/to/your_icon_1024.png
+autoninja -C out/LiteArm64 -j 6 chrome
+touch out/LiteArm64/Chromium.app
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f out/LiteArm64/Chromium.app
+```
+
 ---
 
 ## 6. 实机验证记录（2026-12-25）
@@ -173,6 +186,7 @@
 - [x] **Web API 裁剪实测生效**：页面 JS 实测结果：
   - 已裁 API 均为 `undefined`：`navigator.usb`、`navigator.bluetooth`、`navigator.hid`、`navigator.serial`、`navigator.xr`、`window.PaymentRequest`、`navigator.mediaDevices.getDisplayMedia`、`window.EyeDropper`
   - 核心 Web API 正常可用：`fetch`（`function`）、`HTMLCanvasElement`（`function`）
+- [x] **全量图标替换与回归验收**：替换全部 5 层共 38 个图标文件（含 `app.icns`、`Assets.car`、Alerts Helper 图标、1x/2x 位图、`chrome://version` Logo、内置页 Favicon、SVG 及 3 个 Skia `.icon` 矢量文件），增量重编成功并通过 `agents/skills/chromium-lite-client/scripts/smoke_test.sh` 全项检查（重编后单架构整包 **318 MB**，因高分 1024px `Assets.car` 与 `app.icns` 含完整 Retina 尺寸）
 
 ### 6.3 待手动桌面 GUI 验收项
 - [ ] 双击/命令行打开 `out/LiteArm64/Chromium.app`，确认多标签浏览、地址栏、下载、历史、书签、设置页面与中文界面正常
