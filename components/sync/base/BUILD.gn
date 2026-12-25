@@ -70,6 +70,7 @@ static_library("base") {
 
   public_deps = [
     ":features",
+    "//build:lite_client_buildflags",
     "//base",
     "//components/sync/protocol",
     "//url",

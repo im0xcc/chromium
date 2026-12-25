@@ -1,0 +1,5 @@
+# Chromium Lite Client GN arguments for macOS x64 (Intel).
+import("//tools/lite_client/args_common.gn")
+
+target_os = "mac"
+target_cpu = "x64"

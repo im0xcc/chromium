@@ -7,11 +7,16 @@
 #include <string>
 
 #include "base/command_line.h"
+#include "build/lite_client_buildflags.h"
 
 namespace syncer {
 
 bool IsSyncAllowedByFlag() {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return false;
+#else
   return !base::CommandLine::ForCurrentProcess()->HasSwitch(kDisableSync);
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 }  // namespace syncer

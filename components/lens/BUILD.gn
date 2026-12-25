@@ -132,6 +132,7 @@ component("features") {
 
   deps = [
     "//base",
+    "//build:lite_client_buildflags",
     "//build:branding_buildflags",
   ]
 }

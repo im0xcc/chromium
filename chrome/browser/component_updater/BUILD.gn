@@ -147,6 +147,7 @@ source_set("impl") {
   public_deps = [ ":component_updater" ]
 
   deps = [
+    "//build:lite_client_buildflags",
     "//chrome/browser:browser_features",
     "//chrome/browser:browser_process",
     "//chrome/browser:buildflags",

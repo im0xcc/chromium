@@ -11,6 +11,7 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "components/autofill/core/common/autofill_features.h"
 #include "components/autofill/core/common/autofill_payments_features.h"
 #include "components/pref_registry/pref_registry_syncable.h"
@@ -67,27 +68,28 @@ void MigrateOffersAndLoyaltyCards(PrefService* prefs) {
 }  // namespace
 
 void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+  constexpr bool kAutofillDefaultEnabled = !BUILDFLAG(IS_LITE_CLIENT);
   // Synced prefs. Used for cross-device choices, e.g., credit card Autofill.
   registry->RegisterBooleanPref(
-      kAutofillProfileEnabled, true,
+      kAutofillProfileEnabled, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterIntegerPref(
       kAutofillLastVersionDeduped, 0,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillAiIdentityEntitiesEnabled, true,
+      kAutofillAiIdentityEntitiesEnabled, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillAiShoppingEntitiesEnabled, true,
+      kAutofillAiShoppingEntitiesEnabled, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterIntegerPref(
       kAutofillAiLastVersionDeduped, 0,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillAiPrivateInferenceOptInStatus, true,
+      kAutofillAiPrivateInferenceOptInStatus, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillAiTravelEntitiesEnabled, true,
+      kAutofillAiTravelEntitiesEnabled, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID) || \
     BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_IOS)
@@ -100,16 +102,16 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
       kAutofillHasSeenIban, false,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillCreditCardEnabled, true,
+      kAutofillCreditCardEnabled, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillOffersAndLoyaltyCardsEnabled, true,
+      kAutofillOffersAndLoyaltyCardsEnabled, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillPaymentCvcStorage, true,
+      kAutofillPaymentCvcStorage, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
   registry->RegisterBooleanPref(
-      kAutofillPaymentCardBenefits, true,
+      kAutofillPaymentCardBenefits, kAutofillDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
 
   registry->RegisterBooleanPref(
@@ -135,7 +137,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
       kAutofillAiPrivateInferenceNoticeAcknowledgedTimestamp, base::Time());
   registry->RegisterTimePref(kAutofillAiPrivateInferenceNoticeShownTimestamp,
                              base::Time());
-  registry->RegisterBooleanPref(kAutofillEmailVerificationEnabled, true);
+  registry->RegisterBooleanPref(kAutofillEmailVerificationEnabled,
+                                kAutofillDefaultEnabled);
   registry->RegisterDictionaryPref(kAutofillEmailVerificationState);
   registry->RegisterBooleanPref(kAutofillCreditCardFidoAuthEnabled, false);
   registry->RegisterBooleanPref(kAutofillOffersAndLoyaltyCardsMigrated, false);

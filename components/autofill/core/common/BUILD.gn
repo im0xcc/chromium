@@ -64,6 +64,7 @@ static_library("common") {
 
   public_deps = [
     ":autofill_regex",
+    "//build:lite_client_buildflags",
     ":features",
     "//base",
     "//base:i18n",

@@ -21,6 +21,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/task/thread_pool.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "cc/base/switches.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/metrics/chrome_metrics_service_accessor.h"
@@ -160,13 +161,21 @@ class ChromeMetricsServicesManagerClient::ChromeEnabledStateProvider
   ~ChromeEnabledStateProvider() override = default;
 
   bool IsConsentGiven() const override {
+#if BUILDFLAG(IS_LITE_CLIENT)
+    return false;
+#else
     return ChromeMetricsServiceAccessor::IsMetricsAndCrashReportingEnabled(
         local_state_);
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
   }
 
   bool IsReportingEnabled() const override {
+#if BUILDFLAG(IS_LITE_CLIENT)
+    return false;
+#else
     return metrics::EnabledStateProvider::IsReportingEnabled() &&
            IsClientInSampleImpl(local_state_);
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
   }
 
  private:

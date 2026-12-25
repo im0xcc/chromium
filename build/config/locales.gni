@@ -10,6 +10,8 @@
 # pseudolocales, then use |locales_with_pseudolocales| or
 # |locales_without_pseudolocales|.
 
+import("//build/config/lite_client.gni")
+
 declare_args() {
   # pass the "--translate-genders" flag into GRIT to generate 4 translation
   # files per locale ("", "_FEMININE", "_MASCULINE", "_NEUTER") instead of
@@ -282,6 +284,12 @@ declare_args() {
 
 if (!enable_pseudolocales) {
   platform_pak_locales -= pseudolocales
+}
+
+if (is_lite_client) {
+  platform_pak_locales = lite_client_locales
+  locales_without_pseudolocales = lite_client_locales
+  locales_with_pseudolocales = lite_client_locales
 }
 
 if (is_apple) {

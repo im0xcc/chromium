@@ -28,6 +28,7 @@
 #include "base/functional/callback.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/ptr_util.h"
+#include "build/lite_client_buildflags.h"
 #include "base/memory/raw_ptr.h"
 #include "base/metrics/histogram_functions.h"
 #include "base/metrics/runtime_field_trial_overrides.h"
@@ -1191,6 +1192,9 @@ void VariationsService::StartRepeatedVariationsSeedFetch() {
 void VariationsService::FetchVariationsSeed() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return;
+#else
   if (seed_fetching_paused_) {
     DVLOG(1) << "Variations seed fetching is paused. Skipping fetch.";
     return;
@@ -1205,6 +1209,7 @@ void VariationsService::FetchVariationsSeed() {
   }
 
   DoActualFetch();
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 void VariationsService::NotifyExperimentChangesDetected(

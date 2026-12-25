@@ -13,6 +13,7 @@
 #include "base/path_service.h"
 #include "base/task/thread_pool.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/buildflags.h"
 #include "chrome/browser/component_updater/ai_embeddings_component_installer.h"
@@ -146,6 +147,20 @@ void DeleteOldComponents(const base::FilePath& user_data_dir) {
 void RegisterComponentsForUpdate() {
   auto* const cus = g_browser_process->component_updater();
 
+#if BUILDFLAG(IS_LITE_CLIENT)
+  // Lite Client retains only essential TLS/certificate safety components and
+  // skips AI, translation, autofill, commerce, recovery, and extension packs.
+  RegisterSSLErrorAssistantComponent(cus);
+  RegisterCRLSetComponent(cus);
+  MaybeRegisterPKIMetadataComponent(cus);
+  base::FilePath path;
+  if (base::PathService::Get(chrome::DIR_USER_DATA, &path)) {
+    base::ThreadPool::PostTask(
+        FROM_HERE, {base::TaskPriority::BEST_EFFORT, base::MayBlock()},
+        base::BindOnce(&DeleteOldComponents, path));
+  }
+  return;
+#else
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
   RegisterRecoveryImprovedComponent(cus, g_browser_process->local_state());
 #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
@@ -247,6 +262,7 @@ void RegisterComponentsForUpdate() {
         FROM_HERE, {base::TaskPriority::BEST_EFFORT, base::MayBlock()},
         base::BindOnce(&DeleteOldComponents, path));
   }
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 }  // namespace component_updater

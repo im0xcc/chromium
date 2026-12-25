@@ -16,6 +16,7 @@
 #include "base/time/time.h"
 #include "build/branding_buildflags.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/actor/ui/actor_overlay_web_view.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
@@ -779,11 +780,16 @@ void BrowserCommandController::InitCommandState() {
 
   command_updater_->UpdateCommandEnabled(IDC_OPEN_FILE, CanOpenFile(browser_));
 
-  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS, true);
-  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_CONSOLE, true);
-  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_DEVICES, true);
-  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_INSPECT, true);
-  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_TOGGLE, true);
+  constexpr bool kDevToolsEnabled = !BUILDFLAG(IS_LITE_CLIENT);
+  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS, kDevToolsEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_CONSOLE,
+                                         kDevToolsEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_DEVICES,
+                                         kDevToolsEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_INSPECT,
+                                         kDevToolsEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_DEV_TOOLS_TOGGLE,
+                                         kDevToolsEnabled);
   command_updater_->UpdateCommandEnabled(IDC_VIEW_SOURCE, true);
 #if BUILDFLAG(IS_MAC)
   command_updater_->UpdateCommandEnabled(IDC_TOGGLE_JAVASCRIPT_APPLE_EVENTS,
@@ -802,12 +808,15 @@ void BrowserCommandController::InitCommandState() {
   command_updater_->UpdateCommandEnabled(IDC_PROFILE_MENU_IN_APP_MENU, true);
   command_updater_->UpdateCommandEnabled(
       IDC_SHOW_HISTORY, (!guest_session && !profile()->IsSystemProfile()));
+  constexpr bool kLiteClientFeatureEnabled = !BUILDFLAG(IS_LITE_CLIENT);
   command_updater_->UpdateCommandEnabled(
       IDC_SHOW_HISTORY_CLUSTERS_SIDE_PANEL,
-      (!guest_session && !profile()->IsSystemProfile()));
+      kLiteClientFeatureEnabled && !guest_session &&
+          !profile()->IsSystemProfile());
   command_updater_->UpdateCommandEnabled(
       IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL,
-      TabsFromOtherDevicesSidePanelCoordinator::IsSupported(profile()));
+      kLiteClientFeatureEnabled &&
+          TabsFromOtherDevicesSidePanelCoordinator::IsSupported(profile()));
   command_updater_->UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);
   command_updater_->UpdateCommandEnabled(IDC_SHOW_COMMENTS_SIDE_PANEL, true);
   command_updater_->UpdateCommandEnabled(IDC_FIND_AND_EDIT_MENU, true);
@@ -820,25 +829,35 @@ void BrowserCommandController::InitCommandState() {
                                          true);
   command_updater_->UpdateCommandEnabled(IDC_SEND_TAB_TO_SELF, false);
   command_updater_->UpdateCommandEnabled(IDC_QRCODE_GENERATOR, false);
-  command_updater_->UpdateCommandEnabled(IDC_PASSWORDS_AND_AUTOFILL_MENU,
-                                         !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_PASSWORD_MANAGER,
-                                         !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SAFETY_HUB_SHOW_PASSWORD_CHECKUP,
-                                         !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_PAYMENT_METHODS,
-                                         !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_SETTINGS, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_PASSPHRASE_DIALOG, true);
-  command_updater_->UpdateCommandEnabled(IDC_TURN_ON_SYNC, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN_WHEN_PAUSED, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_CONTACT_INFO, !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_IDENTITY_DOCS,
-                                         !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_TRAVEL, !guest_session);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_OFFERS_AND_LOYALTY_CARDS,
-                                         !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_PASSWORDS_AND_AUTOFILL_MENU,
+      kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SHOW_PASSWORD_MANAGER, kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SAFETY_HUB_SHOW_PASSWORD_CHECKUP,
+      kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SHOW_PAYMENT_METHODS, kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_SETTINGS,
+                                         kLiteClientFeatureEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_PASSPHRASE_DIALOG,
+                                         kLiteClientFeatureEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_TURN_ON_SYNC,
+                                         kLiteClientFeatureEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN_WHEN_PAUSED,
+                                         kLiteClientFeatureEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN,
+                                         kLiteClientFeatureEnabled);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SHOW_CONTACT_INFO, kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SHOW_IDENTITY_DOCS, kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SHOW_TRAVEL, kLiteClientFeatureEnabled && !guest_session);
+  command_updater_->UpdateCommandEnabled(
+      IDC_SHOW_OFFERS_AND_LOYALTY_CARDS,
+      kLiteClientFeatureEnabled && !guest_session);
   command_updater_->UpdateCommandEnabled(IDC_HELP_MENU, true);
   command_updater_->UpdateCommandEnabled(IDC_HELP_PAGE_VIA_KEYBOARD, true);
   command_updater_->UpdateCommandEnabled(IDC_HELP_PAGE_VIA_MENU, true);
@@ -1088,13 +1107,15 @@ void BrowserCommandController::UpdateCommandsForExtensionsMenu() {
     return;
   }
 
+  constexpr bool kExtensionsMenuEnabled = !BUILDFLAG(IS_LITE_CLIENT);
   command_updater_->UpdateCommandEnabled(
       IDC_EXTENSIONS_SUBMENU_MANAGE_EXTENSIONS,
-      /*state=*/true);
+      /*state=*/kExtensionsMenuEnabled);
   command_updater_->UpdateCommandEnabled(
-      IDC_EXTENSIONS_SUBMENU_VISIT_CHROME_WEB_STORE, /*state=*/true);
+      IDC_EXTENSIONS_SUBMENU_VISIT_CHROME_WEB_STORE,
+      /*state=*/kExtensionsMenuEnabled);
   command_updater_->UpdateCommandEnabled(IDC_FIND_EXTENSIONS,
-                                         /*state=*/true);
+                                         /*state=*/kExtensionsMenuEnabled);
 }
 
 void BrowserCommandController::UpdateCommandsForTabState() {
@@ -1171,7 +1192,7 @@ void BrowserCommandController::UpdateCommandsForTabState() {
   ChromeTranslateClient* chrome_translate_client =
       ChromeTranslateClient::FromWebContents(current_web_contents);
   const bool can_translate =
-      chrome_translate_client &&
+      !BUILDFLAG(IS_LITE_CLIENT) && chrome_translate_client &&
       chrome_translate_client->GetTranslateManager()->CanManuallyTranslate();
   command_updater_->UpdateCommandEnabled(IDC_SHOW_TRANSLATE, can_translate);
 

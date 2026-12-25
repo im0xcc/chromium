@@ -10,6 +10,7 @@
 #include "base/i18n/rtl.h"
 #include "base/mac/mac_util.h"
 #include "build/branding_buildflags.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_features.h"
 #include "chrome/browser/browser_process.h"
@@ -340,9 +341,11 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                   .command_id(IDC_ZOOM_PLUS),
               Item(IDS_TEXT_SMALLER_MAC)
                   .command_id(IDC_ZOOM_MINUS),
-              Item().is_separator(),
+              Item().is_separator()
+                  .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
               Item(IDS_MEDIA_ROUTER_MENU_ITEM_TITLE)
-                  .command_id(IDC_ROUTE_MEDIA),
+                  .command_id(IDC_ROUTE_MEDIA)
+                  .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
               Item().is_separator(),
               Item(IDS_DEVELOPER_MENU_MAC)
                   .tag(IDC_DEVELOPER_MENU)
@@ -350,11 +353,14 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                       Item(IDS_VIEW_SOURCE_MAC)
                           .command_id(IDC_VIEW_SOURCE),
                       Item(IDS_DEV_TOOLS_MAC)
-                          .command_id(IDC_DEV_TOOLS),
+                          .command_id(IDC_DEV_TOOLS)
+                          .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
                       Item(IDS_DEV_TOOLS_ELEMENTS_MAC)
-                          .command_id(IDC_DEV_TOOLS_INSPECT),
+                          .command_id(IDC_DEV_TOOLS_INSPECT)
+                          .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
                       Item(IDS_DEV_TOOLS_CONSOLE_MAC)
-                          .command_id(IDC_DEV_TOOLS_CONSOLE),
+                          .command_id(IDC_DEV_TOOLS_CONSOLE)
+                          .remove_if(BUILDFLAG(IS_LITE_CLIENT)),
                       Item(IDS_ALLOW_JAVASCRIPT_APPLE_EVENTS_MAC)
                           .command_id(IDC_TOGGLE_JAVASCRIPT_APPLE_EVENTS),
                   }),
@@ -487,7 +493,7 @@ NSMenuItem* BuildWindowMenu(NSApplication* nsapp,
                   .remove_if(is_pwa),
               Item(IDS_SHOW_EXTENSIONS_MAC)
                   .command_id(IDC_MANAGE_EXTENSIONS)
-                  .remove_if(is_pwa),
+                  .remove_if(is_pwa || BUILDFLAG(IS_LITE_CLIENT)),
               Item(IDS_TASK_MANAGER_MAC)
                   .command_id(IDC_TASK_MANAGER_MAIN_MENU)
                   .remove_if(is_pwa),

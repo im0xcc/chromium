@@ -664,6 +664,7 @@ if (!is_android) {
     public_deps = [ ":browser_command_controller" ]
     deps = [
       ":accelerator_table",
+      "//build:lite_client_buildflags",
       ":browser_actions",
       ":browser_commands",
       ":browser_window_header",
@@ -992,6 +993,7 @@ source_set("browser_ui_prefs") {
   sources = [ "browser_ui_prefs.cc" ]
   deps = [
     ":ui_features",
+    "//build:lite_client_buildflags",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/upgrade_detector",
     "//chrome/common",

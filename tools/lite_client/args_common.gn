@@ -1,0 +1,89 @@
+# Chromium Lite Client shared GN build arguments (M160).
+# Retain: core browsing (tabs/omnibox/downloads/history/bookmarks), Printing
+#         (native system print dialog), WebRTC.
+# Trim:   Google services, Sync, Sign-in, DevTools, Extensions runtime, PDF,
+#         proprietary codecs, Widevine DRM, Password Manager/Autofill,
+#         telemetry/Variations, AI/ML/Translate/Lens/Compose, extra locales.
+
+# === Lite Client master switch ===
+is_lite_client = true
+lite_client_locales = [
+  "en-US",
+  "zh-CN",
+]
+
+# === L0: Release & Binary Size Optimization ===
+is_debug = false
+is_component_build = false
+is_official_build = true
+is_chrome_branded = false
+dcheck_always_on = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+enable_stripping = true
+enable_dsyms = false
+chrome_pgo_phase = 0
+translate_genders = false
+enable_pseudolocales = false
+
+# === Retained Capabilities ===
+# Printing is retained via native macOS print dialog (Print Preview requires PDFium).
+enable_printing = true
+enable_basic_print_dialog = true
+
+# === L1: Trimmed Capabilities via Official GN Flags ===
+# PDF & Print Preview (removed)
+enable_pdf = false
+enable_pdf_save_to_drive = false
+
+# Proprietary Codecs & DRM (removed; WebRTC open codecs VP8/VP9/AV1/Opus retained)
+proprietary_codecs = false
+ffmpeg_branding = "Chromium"
+enable_widevine = false
+enable_library_cdms = false
+enable_cdm_host_verification = false
+enable_cdm_storage_id = false
+enable_platform_hevc = false
+enable_platform_dolby_vision = false
+enable_platform_mpeg_h_audio = false
+enable_hls_demuxer = false
+
+# Google Services / Security / Sync / Accounts / AI / ML / Translate
+safe_browsing_mode = 0
+enable_compose = false
+# Note: In M160 desktop builds, //chrome/browser/ui/lens unconditionally
+# asserts `enable_lens_overlay_backend`, //chrome/browser/BUILD.gn asserts
+# `enable_supervised_users`, and //chrome/browser/ai asserts
+# `build_with_model_execution`. Those are disabled at runtime via
+# `is_lite_client = true` instead of GN buildflags.
+enable_lens_desktop_google_branded_features = false
+enable_glic_internal_resources = false
+enable_hangout_services_extension = false
+enable_bound_session_credentials = false
+enable_screen_ai_service = false
+enable_on_device_translation = false
+enable_speech_service = false
+build_with_internal_optimization_guide = false
+enable_ml_internal = false
+
+# Background / Cast / Reporting / XR / Enterprise Connectors
+enable_background_mode = false
+enable_background_contents = false
+enable_service_discovery = false
+enable_media_remoting = false
+enable_media_remoting_rpc = false
+enable_reporting = false
+enable_vr = false
+enable_openxr = false
+enable_paint_preview = false
+enable_captive_portal_detection = false
+enable_bidi_mapper = false
+enterprise_cloud_content_analysis = false
+enterprise_local_content_analysis = false
+enterprise_data_controls = false
+enterprise_watermark = false
+enterprise_screenshot_protection = false
+enterprise_cache_encryption = false
+enterprise_proxy = false
+enterprise_cdp_attribution = false

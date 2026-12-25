@@ -275,6 +275,7 @@ source_set("impl") {
   public_deps = [ ":metrics" ]
 
   deps = [
+    "//build:lite_client_buildflags",
     "//build/config/compiler:compiler_buildflags",
     "//chrome/browser:browser_process_platform_part",
     "//chrome/browser:buildflags",

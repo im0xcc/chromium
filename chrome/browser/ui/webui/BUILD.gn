@@ -49,6 +49,7 @@ source_set("configs") {
     ":ntp_tiles_internals_ui",
     ":signin_internals_ui",
     ":webui",
+    "//build:lite_client_buildflags",
     "//chrome/browser/actor/ui:actor_overlay",
     "//chrome/browser/browser_actuator/internals",
     "//chrome/browser/contextual_tasks:ui",

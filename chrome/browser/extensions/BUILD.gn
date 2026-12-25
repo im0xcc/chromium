@@ -494,6 +494,7 @@ source_set("extensions") {
   ]
   deps = [
     "//base",
+    "//build:lite_client_buildflags",
     "//chrome/app:command_ids",
     "//chrome/app/theme:chrome_unscaled_resources",
     "//chrome/browser:browser_features",

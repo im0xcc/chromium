@@ -1,0 +1,5 @@
+# Chromium Lite Client GN arguments for macOS arm64 (Apple Silicon).
+import("//tools/lite_client/args_common.gn")
+
+target_os = "mac"
+target_cpu = "arm64"

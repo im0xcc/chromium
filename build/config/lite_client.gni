@@ -1,0 +1,17 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+declare_args() {
+  # Enables Chromium Lite Client mode.
+  # Trims non-essential desktop features, Google services, DevTools, Extensions
+  # runtime, Autofill/Password Manager, telemetry/Variations, and extra locales,
+  # while retaining core browsing, Printing (native dialog), and WebRTC.
+  is_lite_client = false
+
+  # Locale list packaged when `is_lite_client = true`.
+  lite_client_locales = [
+    "en-US",
+    "zh-CN",
+  ]
+}

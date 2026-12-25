@@ -17,6 +17,7 @@
 #include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "build/chromeos_buildflags.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/extensions/blocklist_factory.h"
 #include "chrome/browser/extensions/chrome_content_verifier_delegate.h"
@@ -214,6 +215,9 @@ void ChromeExtensionSystem::Shared::InitInstallGates() {
 
 void ChromeExtensionSystem::Shared::Init(bool extensions_enabled) {
   TRACE_EVENT0("browser,startup", "ChromeExtensionSystem::Shared::Init");
+#if BUILDFLAG(IS_LITE_CLIENT)
+  extensions_enabled = false;
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
   const base::CommandLine* command_line =
       base::CommandLine::ForCurrentProcess();
 
@@ -230,11 +234,11 @@ void ChromeExtensionSystem::Shared::Init(bool extensions_enabled) {
 
   bool autoupdate_enabled =
       !profile_->IsGuestSession() && !profile_->IsSystemProfile();
-#if BUILDFLAG(IS_CHROMEOS)
+#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LITE_CLIENT)
   if (!extensions_enabled) {
     autoupdate_enabled = false;
   }
-#endif  // BUILDFLAG(IS_CHROMEOS)
+#endif  // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LITE_CLIENT)
   extension_service_ = std::make_unique<ExtensionService>(
       profile_, base::CommandLine::ForCurrentProcess(),
       profile_->GetPath().AppendASCII(kInstallDirectoryName),

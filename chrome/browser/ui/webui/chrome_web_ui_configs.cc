@@ -7,6 +7,7 @@
 #include "build/android_buildflags.h"
 #include "build/branding_buildflags.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/browser_actuator/internals/browser_actuator_internals_ui.h"
 #include "chrome/browser/contextual_tasks/contextual_tasks_ui.h"
 #include "chrome/browser/glic/experimental_opt_in/glic_experimental_opt_in_ui.h"
@@ -266,71 +267,73 @@ void RegisterChromeWebUIConfigs() {
 
   auto& map = content::WebUIConfigMap::GetInstance();
   map.AddWebUIConfig(std::make_unique<AccessibilityUIConfig>());
-  map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<BluetoothInternalsUIConfig>());
-  map.AddWebUIConfig(
-      std::make_unique<browser_actuator::BrowserActuatorInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<chrome_urls::ChromeUrlsUIConfig>());
   map.AddWebUIConfig(std::make_unique<chromeos::DeviceLogUIConfig>());
   map.AddWebUIConfig(std::make_unique<CrashesUIConfig>());
-  map.AddWebUIConfig(std::make_unique<commerce::CommerceInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<ActorInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<ComponentsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<ContextHubUIConfig>());
-  map.AddWebUIConfig(std::make_unique<ContextualTasksUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<security_interstitials::ConnectionHelpUIConfig>());
-  map.AddWebUIConfig(
-      std::make_unique<enterprise_connectors::ConnectorsInternalsUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<content_settings_internals::ContentSettingsUIConfig>());
   map.AddWebUIConfig(std::make_unique<ConstrainedWebDialogUIConfig>());
   map.AddWebUIConfig(std::make_unique<CreditsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<DataSharingInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<DownloadInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<FamilyLinkUserInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<FlagsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<InternalDebugPagesDisabledUIConfig>());
+  map.AddWebUIConfig(std::make_unique<InterstitialUIConfig>());
+  map.AddWebUIConfig(std::make_unique<LocalStateUIConfig>());
+  map.AddWebUIConfig(std::make_unique<LocationInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<MediaEngagementUIConfig>());
+  map.AddWebUIConfig(std::make_unique<NetExportUIConfig>());
+  map.AddWebUIConfig(std::make_unique<NetInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<OmniboxInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<PolicyUIConfig>());
+  map.AddWebUIConfig(
+      std::make_unique<
+          security_interstitials::KnownInterceptionDisclosureUIConfig>());
+  map.AddWebUIConfig(std::make_unique<SiteEngagementUIConfig>());
+  map.AddWebUIConfig(std::make_unique<UsbInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<VersionUIConfig>());
+  map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
+#if !BUILDFLAG(IS_LITE_CLIENT)
+  map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
+  map.AddWebUIConfig(
+      std::make_unique<browser_actuator::BrowserActuatorInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<commerce::CommerceInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<ActorInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<ContextHubUIConfig>());
+  map.AddWebUIConfig(std::make_unique<ContextualTasksUIConfig>());
+  map.AddWebUIConfig(
+      std::make_unique<enterprise_connectors::ConnectorsInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<DataSharingInternalsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<FamilyLinkUserInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<glic::GlicExperimentalOptInUIConfig>());
   map.AddWebUIConfig(std::make_unique<glic::GlicUIConfig>());
   map.AddWebUIConfig(std::make_unique<GCMInternalsUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<
           history_clusters_internals::HistoryClustersInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<InternalDebugPagesDisabledUIConfig>());
-  map.AddWebUIConfig(std::make_unique<InterstitialUIConfig>());
-  map.AddWebUIConfig(std::make_unique<LocalStateUIConfig>());
-  map.AddWebUIConfig(std::make_unique<LocationInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<ManagementUIConfig>());
-  map.AddWebUIConfig(std::make_unique<MediaEngagementUIConfig>());
   map.AddWebUIConfig(std::make_unique<MetricsInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<NetExportUIConfig>());
-  map.AddWebUIConfig(std::make_unique<NetInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<notebooks::NotebooksInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<NTPTilesInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<OmniboxInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<OptimizationGuideInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<PasswordManagerInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<PolicyUIConfig>());
   map.AddWebUIConfig(std::make_unique<PredictorsUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<private_ai::PrivateAiInternalsUIConfig>());
-  map.AddWebUIConfig(
-      std::make_unique<
-          security_interstitials::KnownInterceptionDisclosureUIConfig>());
   map.AddWebUIConfig(std::make_unique<SavedTabGroupsUnsupportedUIConfig>());
   map.AddWebUIConfig(std::make_unique<SegmentationInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<SignInInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<
                      subresource_filter::SubresourceFilterInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<SiteEngagementUIConfig>());
   map.AddWebUIConfig(std::make_unique<SuggestInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<SyncInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<TranslateInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<UsbInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<user_actions_ui::UserActionsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<VersionUIConfig>());
-  map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
   map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 #if BUILDFLAG(ENABLE_WEBUI_NTP)
   map.AddWebUIConfig(std::make_unique<NewTabPageUIConfig>());
   map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
@@ -353,6 +356,25 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<tabstrip_ntb::TabStripNtbUIConfig>());
   map.AddWebUIConfig(std::make_unique<WebApksUIConfig>());
 #else  // BUILDFLAG(IS_ANDROID)
+  map.AddWebUIConfig(std::make_unique<BookmarksSidePanelUIConfig>());
+  map.AddWebUIConfig(std::make_unique<BookmarksUIConfig>());
+  map.AddWebUIConfig(std::make_unique<DownloadsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<HistorySidePanelUIConfig>());
+#if BUILDFLAG(ENABLE_WEBUI_NTP)
+  map.AddWebUIConfig(std::make_unique<NewTabFooterUIConfig>());
+#endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
+  map.AddWebUIConfig(std::make_unique<NewTabUIConfig>());
+  map.AddWebUIConfig(std::make_unique<OmniboxEverywhereUIConfig>());
+  map.AddWebUIConfig(std::make_unique<OmniboxPopupUIConfig>());
+  map.AddWebUIConfig(std::make_unique<ReadingListUIConfig>());
+  map.AddWebUIConfig(std::make_unique<settings::SettingsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<SystemInfoUIConfig>());
+  map.AddWebUIConfig(std::make_unique<tabs::TabGroupHomeUIConfig>());
+  map.AddWebUIConfig(std::make_unique<TabSearchUIConfig>());
+  map.AddWebUIConfig(std::make_unique<TermsUIConfig>());
+  map.AddWebUIConfig(std::make_unique<WebUIBrowserUIConfig>());
+  map.AddWebUIConfig(std::make_unique<WebUIToolbarConfig>());
+#if !BUILDFLAG(IS_LITE_CLIENT)
 #if !BUILDFLAG(IS_CHROMEOS)
   map.AddWebUIConfig(std::make_unique<AppHomeUIConfig>());
 #endif  // !BUILDFLAG(IS_CHROMEOS)
@@ -363,8 +385,6 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<actor::ui::ActorOverlayUIConfig>());
   map.AddWebUIConfig(std::make_unique<AppServiceInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<AutofillMlInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<BookmarksSidePanelUIConfig>());
-  map.AddWebUIConfig(std::make_unique<BookmarksUIConfig>());
   map.AddWebUIConfig(std::make_unique<ColorPipelineInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<CommentsSidePanelUIConfig>());
   map.AddWebUIConfig(
@@ -373,10 +393,8 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<craft::CraftUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<critical_actions::CriticalActionsInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<DownloadsUIConfig>());
   map.AddWebUIConfig(std::make_unique<DrivePickerHostUIConfig>());
   map.AddWebUIConfig(std::make_unique<FeedbackUIConfig>());
-  map.AddWebUIConfig(std::make_unique<HistorySidePanelUIConfig>());
   map.AddWebUIConfig(std::make_unique<HistoryClustersSidePanelUIConfig>());
   map.AddWebUIConfig(std::make_unique<InfobarInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<InspectUIConfig>());
@@ -390,36 +408,23 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(
       std::make_unique<
           multistep_filter_internals::MultistepFilterInternalsUIConfig>());
-#if BUILDFLAG(ENABLE_WEBUI_NTP)
-  map.AddWebUIConfig(std::make_unique<NewTabFooterUIConfig>());
-#endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
-  map.AddWebUIConfig(std::make_unique<NewTabUIConfig>());
-  map.AddWebUIConfig(std::make_unique<OmniboxEverywhereUIConfig>());
-  map.AddWebUIConfig(std::make_unique<OmniboxPopupUIConfig>());
   map.AddWebUIConfig(std::make_unique<OrganizerPanelUIConfig>());
   map.AddWebUIConfig(
       std::make_unique<on_device_internals::OnDeviceInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<PageActionInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<PasswordManagerUIConfig>());
   map.AddWebUIConfig(std::make_unique<ProfileInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<ReadingListUIConfig>());
   map.AddWebUIConfig(std::make_unique<SearchEngineChoiceUIConfig>());
-  map.AddWebUIConfig(std::make_unique<settings::SettingsUIConfig>());
   map.AddWebUIConfig(std::make_unique<ShoppingInsightsSidePanelUIConfig>());
   map.AddWebUIConfig(std::make_unique<SupportToolUIConfig>());
-  map.AddWebUIConfig(std::make_unique<SystemInfoUIConfig>());
-  map.AddWebUIConfig(std::make_unique<tabs::TabGroupHomeUIConfig>());
-  map.AddWebUIConfig(std::make_unique<TabSearchUIConfig>());
   map.AddWebUIConfig(std::make_unique<TabsFromOtherDevicesUIConfig>());
-  map.AddWebUIConfig(std::make_unique<TermsUIConfig>());
   map.AddWebUIConfig(std::make_unique<UserEducationInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<WebAppInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<WebNNInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<IndigoInternalsUIConfig>());
-  map.AddWebUIConfig(std::make_unique<WebUIBrowserUIConfig>());
   map.AddWebUIConfig(std::make_unique<WebuiGalleryUIConfig>());
   map.AddWebUIConfig(std::make_unique<WebUIJsErrorUIConfig>());
-  map.AddWebUIConfig(std::make_unique<WebUIToolbarConfig>());
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 #endif  // BUILDFLAG(IS_ANDROID)
 
 #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_OPENBSD)
@@ -427,14 +432,14 @@ void RegisterChromeWebUIConfigs() {
 #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) ||
         // BUILDFLAG(IS_OPENBSD)
 
-#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE) && !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<extensions::ExtensionsUIConfig>());
-#endif  // !BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE) && !BUILDFLAG(IS_LITE_CLIENT)
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS) && !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(
       std::make_unique<extensions::ZeroStatePromoControllerConfig>());
-#endif  // !BUILDFLAG(ENABLE_EXTENSIONS)
+#endif  // BUILDFLAG(ENABLE_EXTENSIONS) && !BUILDFLAG(IS_LITE_CLIENT)
 
 #if BUILDFLAG(ENABLE_PRINT_PREVIEW)
   map.AddWebUIConfig(std::make_unique<printing::PrintPreviewUIConfig>());
@@ -453,12 +458,14 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<VisualGuidedSetterUIConfig>());
 #endif  // BUILDFLAG(IS_WIN)
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+#if (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)) && \
+    !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<BrowserSwitchUIConfig>());
   map.AddWebUIConfig(std::make_unique<HistorySyncOptinUIConfig>());
   map.AddWebUIConfig(std::make_unique<WebAppSettingsUIConfig>());
   map.AddWebUIConfig(std::make_unique<WhatsNewUIConfig>());
-#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+#endif  // (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)) &&
+        // !BUILDFLAG(IS_LITE_CLIENT)
 
 #if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION) && !BUILDFLAG(IS_CHROMEOS)
   map.AddWebUIConfig(std::make_unique<OnDeviceTranslationInternalsUIConfig>());
@@ -475,26 +482,31 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<DiscardsUIConfig>());
 #endif
 
-#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#if (BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)) && \
+    !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<UpdaterUIConfig>());
-#endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+#endif  // (BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)) &&
+        // !BUILDFLAG(IS_LITE_CLIENT)
 
-#if BUILDFLAG(ENABLE_DICE_SUPPORT) || BUILDFLAG(IS_CHROMEOS)
+#if (BUILDFLAG(ENABLE_DICE_SUPPORT) || BUILDFLAG(IS_CHROMEOS)) && \
+    !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<BatchUploadUIConfig>());
-#endif  // BUILDFLAG(ENABLE_DICE_SUPPORT) || BUILDFLAG(IS_CHROMEOS)
+#endif  // (BUILDFLAG(ENABLE_DICE_SUPPORT) || BUILDFLAG(IS_CHROMEOS)) &&
+        // !BUILDFLAG(IS_LITE_CLIENT)
 
-#if BUILDFLAG(ENABLE_DICE_SUPPORT)
+#if BUILDFLAG(ENABLE_DICE_SUPPORT) && !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<CrossDeviceSigninQrBubbleUIConfig>());
   map.AddWebUIConfig(std::make_unique<DiceWebSigninInterceptUIConfig>());
   map.AddWebUIConfig(std::make_unique<FeatureShowcaseUIConfig>());
   map.AddWebUIConfig(std::make_unique<SignoutConfirmationUIConfig>());
-#endif  // BUILDFLAG(ENABLE_DICE_SUPPORT)
+#endif  // BUILDFLAG(ENABLE_DICE_SUPPORT) && !BUILDFLAG(IS_LITE_CLIENT)
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_CHROMEOS)
   map.AddWebUIConfig(std::make_unique<InlineLoginUIConfig>());
 #endif
 
-#if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID) && \
+    !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<DefaultBrowserModalUIConfig>());
   map.AddWebUIConfig(std::make_unique<ManagedUserProfileNoticeUIConfig>());
   map.AddWebUIConfig(std::make_unique<IntroUIConfig>());
@@ -502,7 +514,8 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<ProfilePickerUIConfig>());
   map.AddWebUIConfig(std::make_unique<SigninErrorUIConfig>());
   map.AddWebUIConfig(std::make_unique<SigninEmailConfirmationUIConfig>());
-#endif  //  !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID) &&
+        // !BUILDFLAG(IS_LITE_CLIENT)
 
 #if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
   map.AddWebUIConfig(std::make_unique<ResetPasswordUIConfig>());
@@ -518,9 +531,9 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<UnexportableKeysInternalsUIConfig>());
 #endif  // BUILDFLAG(IS_MAC)
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
-    BUILDFLAG(IS_CHROMEOS)
+#if (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
+     BUILDFLAG(IS_CHROMEOS)) && !BUILDFLAG(IS_LITE_CLIENT)
   map.AddWebUIConfig(std::make_unique<skills::SkillsUIConfig>());
-#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
-        // BUILDFLAG(IS_CHROMEOS)
+#endif  // (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) ||
+        //  BUILDFLAG(IS_CHROMEOS)) && !BUILDFLAG(IS_LITE_CLIENT)
 }

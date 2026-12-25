@@ -22,6 +22,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "build/branding_buildflags.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
@@ -1147,10 +1148,12 @@ void ToolsMenuModel::Build(BrowserWindowInterface* browser) {
 #if BUILDFLAG(IS_CHROMEOS)
   AddItemWithStringId(IDC_TAKE_SCREENSHOT, IDS_TAKE_SCREENSHOT);
 #endif
+#if !BUILDFLAG(IS_LITE_CLIENT)
   AddSeparator(ui::NORMAL_SEPARATOR);
   AddItemWithStringIdAndVectorIcon(
       this, IDC_DEV_TOOLS, IDS_DEV_TOOLS,
       features::IsRoundedIconsEnabled() ? kCodeIcon : kDeveloperToolsOldIcon);
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
   if (base::debug::IsProfilingSupported()) {
     AddSeparator(ui::NORMAL_SEPARATOR);
@@ -2230,6 +2233,7 @@ void AppMenuModel::Build() {
   AddSeparator(ui::SPACING_SEPARATOR);
 #endif
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
   if (!browser_->GetProfile()->IsGuestSession()) {
     sub_menus_.push_back(
         std::make_unique<PasswordsAndAutofillSubMenuModel>(this));
@@ -2243,6 +2247,7 @@ void AppMenuModel::Build() {
         GetIndexOfCommandId(kPasswordsAndAutofillMenuPlaceholder).value(),
         kPasswordAndAutofillMenuItem);
   }
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
   if (!browser_->GetProfile()->IsOffTheRecord()) {
     auto recent_tabs_sub_menu =
@@ -2307,6 +2312,7 @@ void AppMenuModel::Build() {
         kTabGroupsMenuItem);
   }
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
   // Extensions and Skills sub menu.
   auto* skills_and_extensions_action = actions::ActionManager::Get().FindAction(
       kActionSkillsAndExtensionsSubmenu,
@@ -2351,6 +2357,7 @@ void AppMenuModel::Build() {
         GetIndexOfCommandId(kExtensionsSubmenuPlaceholder).value(),
         kExtensionsMenuItem);
   }
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
   AddItemWithStringIdAndVectorIcon(
       this, IDC_CLEAR_BROWSING_DATA, IDS_CLEAR_BROWSING_DATA,
@@ -2455,8 +2462,10 @@ void AppMenuModel::Build() {
     }
   }
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
   AddItemWithStringIdAndVectorIcon(this, IDC_SHOW_TRANSLATE, IDS_SHOW_TRANSLATE,
                                    vector_icons::kGTranslateIcon);
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
   CreateFindAndEditSubMenu();
 

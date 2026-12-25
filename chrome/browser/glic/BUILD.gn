@@ -688,6 +688,7 @@ source_set("impl") {
     "//chrome/browser/pwc",
     "//chrome/browser/resources/glic:resources",
     "//chrome/browser/resources/glic/experimental_opt_in:resources",
+    "//build:lite_client_buildflags",
     "//chrome/browser/safe_browsing",
     "//chrome/browser/search",
     "//chrome/browser/signin",

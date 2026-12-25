@@ -141,6 +141,7 @@ static_library("devtools") {
 
   deps = [
     "//base",
+    "//build:lite_client_buildflags",
     "//chrome/browser:file_select_helper",
     "//chrome/browser/infobars",
     "//chrome/browser/lifetime",

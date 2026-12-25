@@ -50,6 +50,7 @@ source_set("identity_manager") {
 
   public_deps = [
     ":capabilities",
+    "//build:lite_client_buildflags",
     "//base",
     "//components/signin/public/base",
     "//components/signin/public/base:signin_buildflags",

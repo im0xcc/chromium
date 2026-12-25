@@ -26,6 +26,7 @@
 #include "base/time/time.h"
 #include "base/types/optional_util.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "components/affiliations/core/browser/affiliation_utils.h"
 #include "components/autofill/core/browser/autofill_field.h"
 #include "components/autofill/core/browser/autofill_server_prediction.h"
@@ -548,11 +549,12 @@ PasswordForm CreateFormForLeakCheck(const PasswordForm& pending_credentials,
 // static
 void PasswordManager::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
+  constexpr bool kPasswordManagerDefaultEnabled = !BUILDFLAG(IS_LITE_CLIENT);
   registry->RegisterBooleanPref(
-      prefs::kCredentialsEnableService, true,
+      prefs::kCredentialsEnableService, kPasswordManagerDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PRIORITY_PREF);
   registry->RegisterBooleanPref(
-      prefs::kCredentialsEnableAutosignin, true,
+      prefs::kCredentialsEnableAutosignin, kPasswordManagerDefaultEnabled,
       user_prefs::PrefRegistrySyncable::SYNCABLE_PRIORITY_PREF);
   registry->RegisterBooleanPref(
       prefs::kWasAutoSignInFirstRunExperienceShown, false,
@@ -573,8 +575,10 @@ void PasswordManager::RegisterProfilePrefs(
   registry->RegisterTimePref(prefs::kAccountStoreDateLastUsedForFilling,
                              base::Time());
   registry->RegisterBooleanPref(prefs::kWereOldGoogleLoginsRemoved, false);
-  registry->RegisterBooleanPref(prefs::kCredentialsEnablePasskeys, true);
-  registry->RegisterBooleanPref(prefs::kAutomatedPasswordChangeEnabled, true);
+  registry->RegisterBooleanPref(prefs::kCredentialsEnablePasskeys,
+                                kPasswordManagerDefaultEnabled);
+  registry->RegisterBooleanPref(prefs::kAutomatedPasswordChangeEnabled,
+                                kPasswordManagerDefaultEnabled);
   registry->RegisterBooleanPref(
       prefs::kPasswordChangeWithPrivateInferenceNoticeAgreement, false);
 

@@ -17,6 +17,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_switches.h"
 #include "chrome/common/pref_names.h"
@@ -71,11 +72,13 @@ BASE_FEATURE(kFallbackToAudioTabMirroring, base::FEATURE_ENABLED_BY_DEFAULT);
         // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 
 namespace {
+#if !BUILDFLAG(IS_LITE_CLIENT)
 const PrefService::Preference* GetMediaRouterPref(
     content::BrowserContext* context) {
   return user_prefs::UserPrefs::Get(context)->FindPreference(
       ::prefs::kEnableMediaRouter);
 }
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
 base::flat_map<content::BrowserContext*, bool>& GetStoredPrefValues() {
   static base::NoDestructor<base::flat_map<content::BrowserContext*, bool>>
@@ -98,6 +101,9 @@ void ClearMediaRouterStoredPrefsForTesting() {
 }
 
 bool MediaRouterEnabled(content::BrowserContext* context) {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return false;
+#else
 #if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
   if (!base::FeatureList::IsEnabled(kMediaRouter)) {
     return false;
@@ -131,6 +137,7 @@ bool MediaRouterEnabled(content::BrowserContext* context) {
     return allowed;
   }
   return true;
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 #if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)

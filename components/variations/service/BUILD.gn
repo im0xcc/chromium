@@ -54,6 +54,7 @@ static_library("service") {
 
   public_deps = [
     "//base",
+    "//build:lite_client_buildflags",
     "//components/metrics",
     "//components/variations",
   ]

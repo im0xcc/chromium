@@ -28,6 +28,7 @@
 #include "base/time/time.h"
 #include "base/unguessable_token.h"
 #include "base/values.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/certificate_viewer.h"
 #include "chrome/browser/devtools/aida_client.h"
@@ -1441,6 +1442,9 @@ bool IsNonPrimaryOtrProfile(Profile* profile) {
 // static
 bool DevToolsWindow::AllowDevToolsFor(Profile* profile,
                                       content::WebContents* web_contents) {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return false;
+#else
 #if BUILDFLAG(IS_ANDROID)
   if (IsNonPrimaryOtrProfile(profile) ||
       (web_contents &&
@@ -1450,11 +1454,15 @@ bool DevToolsWindow::AllowDevToolsFor(Profile* profile,
 #endif  // BUILDFLAG(IS_ANDROID)
   return GetBlockReasonFor(profile, web_contents) ==
          DevToolsBlockReason::kNotBlocked;
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 // static
 bool DevToolsWindow::AllowDevToolsFor(Profile* profile,
                                       content::DevToolsAgentHost* agent_host) {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return false;
+#else
 #if BUILDFLAG(IS_ANDROID)
   if (IsNonPrimaryOtrProfile(profile)) {
     return false;
@@ -1474,6 +1482,7 @@ bool DevToolsWindow::AllowDevToolsFor(Profile* profile,
 #endif  // BUILDFLAG(IS_ANDROID)
   return GetProfileBlockReason(profile) == DevToolsBlockReason::kNotBlocked &&
          IsInspectionAllowed(profile, agent_host);
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 // static

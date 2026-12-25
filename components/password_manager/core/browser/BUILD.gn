@@ -171,6 +171,7 @@ static_library("browser") {
 
   public_deps = [
     ":metrics_util",
+    "//build:lite_client_buildflags",
     ":passkey_credential",
     "//base",
     "//components/affiliations/core/browser:affiliations",

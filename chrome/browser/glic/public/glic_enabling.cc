@@ -25,6 +25,7 @@
 #include "base/strings/string_util.h"
 #include "base/system/sys_info.h"
 #include "base/values.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/actor/actor_keyed_service.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/enterprise/browser_management/browser_management_service.h"
@@ -955,6 +956,9 @@ bool GlicGlobalEnabling::IsOsVersionSupported() {
 }
 
 bool GlicGlobalEnabling::IsEnabledByGlobalCriteria() const {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return false;
+#else
   if (g_bypass_enablement_checks_for_testing) {
     return true;
   }
@@ -964,6 +968,7 @@ bool GlicGlobalEnabling::IsEnabledByGlobalCriteria() const {
                     locale_enablement_.value_or(true);
 
   return is_enabled && IsOsVersionSupported() && IsSystemRequirementMet();
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 bool GlicEnabling::IsOsVersionSupported() {

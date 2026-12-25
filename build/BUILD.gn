@@ -7,6 +7,7 @@ import("//build/config/cast.gni")
 import("//build/config/chrome_build.gni")
 import("//build/config/chromeos/args.gni")
 import("//build/config/features.gni")
+import("//build/config/lite_client.gni")
 import("//build/config/python.gni")
 import("//build/util/process_version.gni")
 import("//build_overrides/build.gni")
@@ -118,6 +119,11 @@ buildflag_header("ios_buildflags") {
 buildflag_header("android_buildflags") {
   header = "android_buildflags.h"
   flags = [ "IS_DESKTOP_ANDROID=$is_desktop_android" ]
+}
+
+buildflag_header("lite_client_buildflags") {
+  header = "lite_client_buildflags.h"
+  flags = [ "IS_LITE_CLIENT=$is_lite_client" ]
 }
 
 if (build_with_chromium) {

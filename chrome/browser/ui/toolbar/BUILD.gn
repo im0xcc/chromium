@@ -125,6 +125,7 @@ source_set("impl") {
       "//base",
       "//base:debugging_buildflags",
       "//base:i18n",
+      "//build:lite_client_buildflags",
       "//build:branding_buildflags",
       "//chrome/app:branded_strings",
       "//chrome/app:command_ids",
