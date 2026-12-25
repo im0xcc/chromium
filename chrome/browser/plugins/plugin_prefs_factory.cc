@@ -6,6 +6,7 @@
 
 #include "base/files/file_path.h"
 #include "base/path_service.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/browser/plugins/plugin_prefs.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_paths.h"
@@ -62,7 +63,7 @@ PluginPrefsFactory::BuildServiceInstanceFor(
 void PluginPrefsFactory::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(
-      prefs::kPluginsAlwaysOpenPdfExternally, false,
+      prefs::kPluginsAlwaysOpenPdfExternally, BUILDFLAG(IS_LITE_CLIENT),
       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
 }
 

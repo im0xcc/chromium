@@ -286,10 +286,12 @@ if (!enable_pseudolocales) {
   platform_pak_locales -= pseudolocales
 }
 
+# Locales actually packaged into the shipped browser bundle (kept separate from
+# `platform_pak_locales` so GRIT's `--assert-output-file-list` stays valid).
 if (is_lite_client) {
-  platform_pak_locales = lite_client_locales
-  locales_without_pseudolocales = lite_client_locales
-  locales_with_pseudolocales = lite_client_locales
+  shipped_pak_locales = lite_client_locales
+} else {
+  shipped_pak_locales = platform_pak_locales
 }
 
 if (is_apple) {
@@ -301,6 +303,15 @@ if (is_apple) {
       locales_as_apple_outputs += [ "en" ]
     } else {
       locales_as_apple_outputs += [ string_replace(locale, "-", "_") ]
+    }
+  }
+
+  shipped_locales_as_apple_outputs = []
+  foreach(locale, shipped_pak_locales) {
+    if (locale == "en-US") {
+      shipped_locales_as_apple_outputs += [ "en" ]
+    } else {
+      shipped_locales_as_apple_outputs += [ string_replace(locale, "-", "_") ]
     }
   }
 }

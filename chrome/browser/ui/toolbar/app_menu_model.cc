@@ -928,10 +928,12 @@ SaveAndShareSubMenuModel::SaveAndShareSubMenuModel(
   }
 }
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
 bool ArePromotionsEnabled() {
   PrefService* local_state = g_browser_process->local_state();
   return local_state && local_state->GetBoolean(prefs::kPromotionsEnabled);
 }
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
 }  // namespace
 

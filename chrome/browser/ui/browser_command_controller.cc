@@ -1193,11 +1193,15 @@ void BrowserCommandController::UpdateCommandsForTabState() {
   command_updater_->UpdateCommandEnabled(IDC_QRCODE_GENERATOR,
                                          CanGenerateQrCode(browser_));
 
+#if BUILDFLAG(IS_LITE_CLIENT)
+  const bool can_translate = false;
+#else
   ChromeTranslateClient* chrome_translate_client =
       ChromeTranslateClient::FromWebContents(current_web_contents);
   const bool can_translate =
-      !BUILDFLAG(IS_LITE_CLIENT) && chrome_translate_client &&
+      chrome_translate_client &&
       chrome_translate_client->GetTranslateManager()->CanManuallyTranslate();
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
   command_updater_->UpdateCommandEnabled(IDC_SHOW_TRANSLATE, can_translate);
 
   bool is_isolated_app =

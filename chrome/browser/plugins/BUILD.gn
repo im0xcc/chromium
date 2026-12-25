@@ -85,6 +85,7 @@ source_set("impl") {
     ]
 
     deps += [
+      "//build:lite_client_buildflags",
       "//chrome/browser:browser_process",
       "//chrome/browser/content_settings:content_settings_factory",
       "//chrome/browser/extensions",

@@ -210,6 +210,7 @@ void RecordRequestsAllowedHistogram(ResourceRequestsAllowedState state) {
   base::UmaHistogramEnumeration("Variations.ResourceRequestsAllowed", state);
 }
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
 // Converts ResourceRequestAllowedNotifier::State to the corresponding
 // ResourceRequestsAllowedState value.
 ResourceRequestsAllowedState ResourceRequestStateToHistogramValue(
@@ -231,6 +232,7 @@ ResourceRequestsAllowedState ResourceRequestStateToHistogramValue(
   }
   NOTREACHED();
 }
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
 // Returns the header value for |name| from |headers| or an empty string_view if
 // not set.

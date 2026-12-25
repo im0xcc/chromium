@@ -763,13 +763,13 @@ template("chrome_paks") {
       repack_allowlist = invoker.repack_allowlist
     }
 
-    input_locales = platform_pak_locales
+    input_locales = shipped_pak_locales
     output_dir = "${invoker.output_dir}/locales"
 
     if (is_mac) {
-      output_locales = locales_as_apple_outputs
+      output_locales = shipped_locales_as_apple_outputs
     } else {
-      output_locales = platform_pak_locales
+      output_locales = shipped_pak_locales
     }
   }
 

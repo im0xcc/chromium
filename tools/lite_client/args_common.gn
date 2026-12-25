@@ -12,6 +12,10 @@ lite_client_locales = [
   "zh-CN",
 ]
 
+# Required for system Xcode 16.x (macOS 15.x SDK lacks macOS 26 DarwinFoundation modulemaps).
+use_clang_modules = false
+use_unified_system_module = false
+
 # === L0: Release & Binary Size Optimization ===
 is_debug = false
 is_component_build = false
@@ -32,15 +36,20 @@ v8_enable_debugging_features = false
 v8_enable_verification_features = false
 
 # === Retained Capabilities ===
-# Printing is retained via native macOS print dialog (Print Preview requires PDFium).
+# Printing is retained.
 enable_printing = true
 enable_basic_print_dialog = true
 
 # === L1: Trimmed Capabilities via Official GN Flags ===
-# PDF, Print Preview & legacy plugin infrastructure (removed)
-enable_pdf = false
+# Note: On M160 desktop builds, several platform-default flags (`enable_pdf`,
+# `enable_plugins`, `enable_compose`, `enable_screen_ai_service`,
+# `enable_on_device_translation`, `enable_speech_service`,
+# `enable_background_mode`, `enable_supervised_users`, `enable_lens_desktop`,
+# `build_with_model_execution`, `enterprise_data_controls`,
+# `enterprise_cache_encryption`, `enterprise_watermark`) are unconditionally
+# depended on by desktop BUILD.gn targets; those features are disabled at
+# runtime and stripped from resources.pak via `is_lite_client = true`.
 enable_pdf_save_to_drive = false
-enable_plugins = false
 
 # Proprietary Codecs & DRM (removed; WebRTC open codecs VP8/VP9/AV1/Opus retained)
 proprietary_codecs = false
@@ -61,20 +70,13 @@ enable_hls_demuxer = false
 enable_jxl_decoder = false
 
 # Google Services / Security / Sync / Accounts / AI / ML / Translate
-safe_browsing_mode = 0
-enable_compose = false
-# Note: In M160 desktop builds, //chrome/browser/ui/lens unconditionally
-# asserts `enable_lens_overlay_backend`, //chrome/browser/BUILD.gn asserts
-# `enable_supervised_users`, and //chrome/browser/ai asserts
-# `build_with_model_execution`. Those are disabled at runtime via
-# `is_lite_client = true` instead of GN buildflags.
+# Note: `safe_browsing_mode = 0` breaks desktop `report_unsafe_site` and
+# `browser_tests` targets in M160; Safe Browsing is disabled at runtime via
+# `is_lite_client = true` instead.
 enable_lens_desktop_google_branded_features = false
 enable_glic_internal_resources = false
 enable_hangout_services_extension = false
 enable_bound_session_credentials = false
-enable_screen_ai_service = false
-enable_on_device_translation = false
-enable_speech_service = false
 build_with_internal_optimization_guide = false
 enable_ml_internal = false
 build_with_internal_shape_detection = false
@@ -86,8 +88,6 @@ enable_webui_contextual_tasks_composebox = false
 enable_webui_generate_code_cache = false
 
 # Background / Cast / Reporting / XR / Updater / Notifications / Enterprise / Kerberos
-enable_background_mode = false
-enable_background_contents = false
 enable_mdns = false
 enable_service_discovery = false
 enable_media_remoting = false
@@ -96,7 +96,6 @@ enable_reporting = false
 enable_vr = false
 enable_openxr = false
 enable_paint_preview = false
-enable_captive_portal_detection = false
 enable_bidi_mapper = false
 enable_chrome_notifications = false
 enable_downgrade_processing = false
@@ -107,11 +106,7 @@ enable_platform_experience = false
 enable_compute_pressure = false
 enable_vrp_flags = false
 use_kerberos = false
-enterprise_cloud_content_analysis = false
 enterprise_local_content_analysis = false
-enterprise_data_controls = false
-enterprise_watermark = false
 enterprise_screenshot_protection = false
-enterprise_cache_encryption = false
 enterprise_proxy = false
 enterprise_cdp_attribution = false

@@ -10,7 +10,10 @@ source_set("features") {
     "compose_features.h",
   ]
 
-  deps = [ "//base" ]
+  deps = [
+    "//base",
+    "//build:lite_client_buildflags",
+  ]
 }
 
 source_set("hats_utils") {
