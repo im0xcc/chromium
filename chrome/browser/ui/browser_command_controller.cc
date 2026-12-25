@@ -818,11 +818,14 @@ void BrowserCommandController::InitCommandState() {
       kLiteClientFeatureEnabled &&
           TabsFromOtherDevicesSidePanelCoordinator::IsSupported(profile()));
   command_updater_->UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_COMMENTS_SIDE_PANEL, true);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_COMMENTS_SIDE_PANEL,
+                                         kLiteClientFeatureEnabled);
   command_updater_->UpdateCommandEnabled(IDC_FIND_AND_EDIT_MENU, true);
   command_updater_->UpdateCommandEnabled(IDC_SAVE_AND_SHARE_MENU, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_READING_MODE, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_READING_MODE_KEYBOARD, true);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_READING_MODE,
+                                         kLiteClientFeatureEnabled);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_READING_MODE_KEYBOARD,
+                                         kLiteClientFeatureEnabled);
   command_updater_->UpdateCommandEnabled(IDC_SHOW_CUSTOMIZE_CHROME_SIDE_PANEL,
                                          true);
   command_updater_->UpdateCommandEnabled(IDC_SHOW_CUSTOMIZE_CHROME_TOOLBAR,
@@ -861,9 +864,10 @@ void BrowserCommandController::InitCommandState() {
   command_updater_->UpdateCommandEnabled(IDC_HELP_MENU, true);
   command_updater_->UpdateCommandEnabled(IDC_HELP_PAGE_VIA_KEYBOARD, true);
   command_updater_->UpdateCommandEnabled(IDC_HELP_PAGE_VIA_MENU, true);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_BETA_FORUM, true);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_BETA_FORUM,
+                                         kLiteClientFeatureEnabled);
   command_updater_->UpdateCommandEnabled(IDC_CHROME_ENTERPRISE_RELEASE_NOTES,
-                                         true);
+                                         kLiteClientFeatureEnabled);
   command_updater_->UpdateCommandEnabled(
       IDC_BOOKMARKS_MENU, (!guest_session && !profile()->IsSystemProfile()));
   command_updater_->UpdateCommandEnabled(IDC_SAVED_TAB_GROUPS_MENU, true);
@@ -1433,17 +1437,21 @@ void BrowserCommandController::UpdateCommandsForFullscreenMode() {
 #endif
 
   command_updater_->UpdateCommandEnabled(IDC_EDIT_SEARCH_ENGINES, show_main_ui);
-  command_updater_->UpdateCommandEnabled(IDC_VIEW_PASSWORDS, show_main_ui);
+  command_updater_->UpdateCommandEnabled(
+      IDC_VIEW_PASSWORDS, show_main_ui && !BUILDFLAG(IS_LITE_CLIENT));
   command_updater_->UpdateCommandEnabled(IDC_ABOUT, show_main_ui);
 #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
-  command_updater_->UpdateCommandEnabled(IDC_CHROME_TIPS, show_main_ui);
-  command_updater_->UpdateCommandEnabled(IDC_CHROME_WHATS_NEW, show_main_ui);
+  command_updater_->UpdateCommandEnabled(
+      IDC_CHROME_TIPS, show_main_ui && !BUILDFLAG(IS_LITE_CLIENT));
+  command_updater_->UpdateCommandEnabled(
+      IDC_CHROME_WHATS_NEW, show_main_ui && !BUILDFLAG(IS_LITE_CLIENT));
 #endif
   command_updater_->UpdateCommandEnabled(IDC_SHARING_HUB, show_main_ui);
   command_updater_->UpdateCommandEnabled(IDC_SHARING_HUB_SCREENSHOT,
                                          show_main_ui);
   command_updater_->UpdateCommandEnabled(IDC_SHOW_APP_MENU, show_main_ui);
-  command_updater_->UpdateCommandEnabled(IDC_SHOW_MANAGEMENT_PAGE, true);
+  command_updater_->UpdateCommandEnabled(IDC_SHOW_MANAGEMENT_PAGE,
+                                         !BUILDFLAG(IS_LITE_CLIENT));
 
   UpdateCommandsForProfiling();
 

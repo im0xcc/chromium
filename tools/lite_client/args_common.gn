@@ -26,6 +26,10 @@ enable_dsyms = false
 chrome_pgo_phase = 0
 translate_genders = false
 enable_pseudolocales = false
+enable_nocompile_tests = false
+use_viz_debugger = false
+v8_enable_debugging_features = false
+v8_enable_verification_features = false
 
 # === Retained Capabilities ===
 # Printing is retained via native macOS print dialog (Print Preview requires PDFium).
@@ -33,9 +37,10 @@ enable_printing = true
 enable_basic_print_dialog = true
 
 # === L1: Trimmed Capabilities via Official GN Flags ===
-# PDF & Print Preview (removed)
+# PDF, Print Preview & legacy plugin infrastructure (removed)
 enable_pdf = false
 enable_pdf_save_to_drive = false
+enable_plugins = false
 
 # Proprietary Codecs & DRM (removed; WebRTC open codecs VP8/VP9/AV1/Opus retained)
 proprietary_codecs = false
@@ -45,9 +50,15 @@ enable_library_cdms = false
 enable_cdm_host_verification = false
 enable_cdm_storage_id = false
 enable_platform_hevc = false
+enable_hevc_parser_and_hw_decoder = false
 enable_platform_dolby_vision = false
+enable_platform_encrypted_dolby_vision = false
 enable_platform_mpeg_h_audio = false
+enable_platform_dts_audio = false
+enable_platform_iamf_audio = false
+enable_platform_ac4_audio = false
 enable_hls_demuxer = false
+enable_jxl_decoder = false
 
 # Google Services / Security / Sync / Accounts / AI / ML / Translate
 safe_browsing_mode = 0
@@ -66,10 +77,18 @@ enable_on_device_translation = false
 enable_speech_service = false
 build_with_internal_optimization_guide = false
 enable_ml_internal = false
+build_with_internal_shape_detection = false
+webnn_install_runtime_in_chrome_installer = false
+webnn_use_chrome_ml_api = false
+enable_constraints = false
+use_mlkit_for_aicore = false
+enable_webui_contextual_tasks_composebox = false
+enable_webui_generate_code_cache = false
 
-# Background / Cast / Reporting / XR / Enterprise Connectors
+# Background / Cast / Reporting / XR / Updater / Notifications / Enterprise / Kerberos
 enable_background_mode = false
 enable_background_contents = false
+enable_mdns = false
 enable_service_discovery = false
 enable_media_remoting = false
 enable_media_remoting_rpc = false
@@ -79,6 +98,15 @@ enable_openxr = false
 enable_paint_preview = false
 enable_captive_portal_detection = false
 enable_bidi_mapper = false
+enable_chrome_notifications = false
+enable_downgrade_processing = false
+enable_request_header_integrity = false
+enable_updater = false
+enable_update_notifications = false
+enable_platform_experience = false
+enable_compute_pressure = false
+enable_vrp_flags = false
+use_kerberos = false
 enterprise_cloud_content_analysis = false
 enterprise_local_content_analysis = false
 enterprise_data_controls = false

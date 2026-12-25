@@ -78,6 +78,7 @@ static_library("core") {
   ]
   deps = [
     "//base",
+    "//build:lite_client_buildflags",
     "//components/history/core/browser",
     "//components/history_clusters/public/mojom:mojo_bindings",
     "//components/keyed_service/core",

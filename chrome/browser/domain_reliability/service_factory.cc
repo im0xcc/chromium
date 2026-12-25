@@ -6,24 +6,30 @@
 
 #include "base/command_line.h"
 #include "base/metrics/field_trial.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/common/chrome_switches.h"
 
 namespace domain_reliability {
 
 namespace {
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
 // If Domain Reliability is enabled in the absence of a flag or field trial.
 const bool kDefaultEnabled = true;
 
 // The name and value of the field trial to turn Domain Reliability on.
 const char kFieldTrialName[] = "DomRel-Enable";
 const char kFieldTrialValueEnable[] = "enable";
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
 }  // namespace
 
 const char kUploadReporterString[] = "chrome";
 
 bool ShouldCreateService(const DomainReliabilityServiceDelegate* delegate) {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  return false;
+#else
   base::CommandLine* command_line = base::CommandLine::ForCurrentProcess();
   if (command_line->HasSwitch(switches::kDisableDomainReliability))
     return false;
@@ -40,6 +46,7 @@ bool ShouldCreateService(const DomainReliabilityServiceDelegate* delegate) {
     return (value == kFieldTrialValueEnable);
   }
   return kDefaultEnabled;
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }
 
 }  // namespace domain_reliability

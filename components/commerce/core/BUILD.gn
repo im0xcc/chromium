@@ -32,6 +32,7 @@ source_set("feature_list") {
     ":commerce_heuristics_data",
     ":pref_names",
     "//base",
+    "//build:lite_client_buildflags",
     "//components/prefs",
     "//components/search",
     "//components/webui/flags",

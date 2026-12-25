@@ -132,7 +132,7 @@ component("ax_base") {
     ]
   }
 
-  deps = []
+  deps = [ "//build:lite_client_buildflags" ]
 
   if (is_chromeos) {
     deps += [ "//ash/constants" ]

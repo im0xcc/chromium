@@ -6,6 +6,7 @@
 
 #include "build/android_buildflags.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "chrome/common/buildflags.h"
 #include "components/bidi_mapper/buildflags.h"
 #include "content/public/browser/webui_config_map.h"
@@ -50,6 +51,11 @@
 #endif  // BUILDFLAG(IS_ANDROID)
 
 void RegisterChromeUntrustedWebUIConfigs() {
+#if BUILDFLAG(IS_LITE_CLIENT)
+  // Lite Client disables all desktop untrusted WebUIs (Lens, Glic, Compose,
+  // ReadAnything, DataSharing, AI Overlay, DrivePicker, BidiMapper, etc.).
+  return;
+#else
   // Don't add calls to `AddUntrustedWebUIConfig()` for ash-specific UIs here.
   // Add them to `AshWebUIConfigManager::RegisterUntrustedWebUIConfigs()` in
   // ash_web_ui_config_manager.cc
@@ -113,4 +119,5 @@ void RegisterChromeUntrustedWebUIConfigs() {
   map.AddUntrustedWebUIConfig(
       std::make_unique<NtpMicrosoftAuthUntrustedUIConfig>());
 #endif  // BUILDFLAG(IS_ANDROID)
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 }

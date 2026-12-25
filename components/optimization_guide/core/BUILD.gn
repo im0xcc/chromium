@@ -83,6 +83,7 @@ component("features") {
     "//url",
   ]
   deps = [
+    "//build:lite_client_buildflags",
     "//components/optimization_guide:machine_learning_tflite_buildflags",
     "//components/optimization_guide/proto:optimization_guide_proto",
     "//components/optimization_guide/public/mojom:mojom_shared_cpp_sources",

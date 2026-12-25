@@ -6,6 +6,7 @@ import("//build/config/chrome_build.gni")
 import("//build/config/chromeos/args.gni")
 import("//build/config/compiler/compiler.gni")
 import("//build/config/compiler/pgo/pgo.gni")
+import("//build/config/lite_client.gni")
 import("//build/config/locales.gni")
 import("//build/config/ozone.gni")
 import("//build/config/python.gni")
@@ -1359,9 +1360,13 @@ if (is_win) {
       ":optimization_guide_library",
       ":swiftshader_binaries",
       ":widevine_cdm_library",
-      "//chrome/browser/resources/media/mei_preload:component_bundle",
-      "//chrome/browser/web_applications/isolated_web_apps/key_distribution/preload:component_bundle",
     ]
+    if (!is_lite_client) {
+      bundle_deps += [
+        "//chrome/browser/resources/media/mei_preload:component_bundle",
+        "//chrome/browser/web_applications/isolated_web_apps/key_distribution/preload:component_bundle",
+      ]
+    }
 
     if (is_chrome_branded) {
       bundle_deps += [ ":chromecompaneros_bundle_data" ]
@@ -1622,10 +1627,13 @@ group("dependencies") {
     "//content/public/child",
     "//pdf",
     "//services/tracing/public/cpp",
-    "//third_party/blink/public:blink_devtools_frontend_resources",
     "//third_party/blink/public:blink_devtools_inspector_resources",
     "//v8:v8_headers",
   ]
+
+  if (!is_lite_client) {
+    public_deps += [ "//third_party/blink/public:blink_devtools_frontend_resources" ]
+  }
 
   if (enable_printing) {
     public_deps += [ "//printing" ]

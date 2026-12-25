@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import("//build/config/chrome_build.gni")
+import("//build/config/lite_client.gni")
 import("//chrome/browser/buildflags.gni")
 import("//chrome/common/features.gni")
 import("//components/compose/features.gni")
@@ -527,43 +528,19 @@ repack("dev_ui_paks") {
   sources = [
     "$root_gen_dir/chrome/accessibility_resources.pak",
     "$root_gen_dir/chrome/bluetooth_internals_resources.pak",
-    "$root_gen_dir/chrome/browser_actuator_internals_resources.pak",
     "$root_gen_dir/chrome/components_resources.pak",
     "$root_gen_dir/chrome/content_settings_resources.pak",
-    "$root_gen_dir/chrome/context_hub_resources.pak",
     "$root_gen_dir/chrome/device_log_resources.pak",
     "$root_gen_dir/chrome/engagement_resources.pak",
-    "$root_gen_dir/chrome/family_link_user_internals_resources.pak",
     "$root_gen_dir/chrome/location_internals_resources.pak",
     "$root_gen_dir/chrome/media_resources.pak",
     "$root_gen_dir/chrome/net_internals_resources.pak",
     "$root_gen_dir/chrome/omnibox_internals_resources.pak",
-    "$root_gen_dir/chrome/predictors_resources.pak",
-    "$root_gen_dir/chrome/segmentation_internals_resources.pak",
-    "$root_gen_dir/chrome/subresource_filter_internals_resources.pak",
-    "$root_gen_dir/chrome/suggest_internals_resources.pak",
     "$root_gen_dir/chrome/usb_internals_resources.pak",
-    "$root_gen_dir/components/actor_internals_resources.pak",
-    "$root_gen_dir/components/autofill_and_password_manager_internals_resources.pak",
-    "$root_gen_dir/components/commerce_internals_resources.pak",
-    "$root_gen_dir/components/connectors_internals_resources.pak",
-    "$root_gen_dir/components/data_sharing_internals_resources.pak",
     "$root_gen_dir/components/dev_ui_components_resources.pak",
     "$root_gen_dir/components/download_internals_resources.pak",
-    "$root_gen_dir/components/gcm_internals_resources.pak",
-    "$root_gen_dir/components/history_clusters_internals_resources.pak",
-    "$root_gen_dir/components/metrics_internals_resources.pak",
     "$root_gen_dir/components/net_export_resources.pak",
-    "$root_gen_dir/components/notebooks_internals_resources.pak",
-    "$root_gen_dir/components/ntp_tiles_internals_resources.pak",
-    "$root_gen_dir/components/optimization_guide_internals_resources.pak",
     "$root_gen_dir/components/policy_resources.pak",
-    "$root_gen_dir/components/private_ai_internals_resources.pak",
-    "$root_gen_dir/components/regional_capabilities_internals_resources.pak",
-    "$root_gen_dir/components/signin_internals_resources.pak",
-    "$root_gen_dir/components/sync_service_sync_internals_resources.pak",
-    "$root_gen_dir/components/translate_internals_resources.pak",
-    "$root_gen_dir/components/ukm_resources.pak",
     "$root_gen_dir/content/browser/resources/media/media_internals_resources.pak",
     "$root_gen_dir/content/browser/webrtc/resources/webrtc_internals_resources.pak",
     "$root_gen_dir/content/gpu_resources.pak",
@@ -573,6 +550,35 @@ repack("dev_ui_paks") {
     "$root_gen_dir/content/quota_internals_resources.pak",
     "$root_gen_dir/content/service_worker_resources.pak",
   ]
+
+  if (!is_lite_client) {
+    sources += [
+      "$root_gen_dir/chrome/browser_actuator_internals_resources.pak",
+      "$root_gen_dir/chrome/context_hub_resources.pak",
+      "$root_gen_dir/chrome/family_link_user_internals_resources.pak",
+      "$root_gen_dir/chrome/predictors_resources.pak",
+      "$root_gen_dir/chrome/segmentation_internals_resources.pak",
+      "$root_gen_dir/chrome/subresource_filter_internals_resources.pak",
+      "$root_gen_dir/chrome/suggest_internals_resources.pak",
+      "$root_gen_dir/components/actor_internals_resources.pak",
+      "$root_gen_dir/components/autofill_and_password_manager_internals_resources.pak",
+      "$root_gen_dir/components/commerce_internals_resources.pak",
+      "$root_gen_dir/components/connectors_internals_resources.pak",
+      "$root_gen_dir/components/data_sharing_internals_resources.pak",
+      "$root_gen_dir/components/gcm_internals_resources.pak",
+      "$root_gen_dir/components/history_clusters_internals_resources.pak",
+      "$root_gen_dir/components/metrics_internals_resources.pak",
+      "$root_gen_dir/components/notebooks_internals_resources.pak",
+      "$root_gen_dir/components/ntp_tiles_internals_resources.pak",
+      "$root_gen_dir/components/optimization_guide_internals_resources.pak",
+      "$root_gen_dir/components/private_ai_internals_resources.pak",
+      "$root_gen_dir/components/regional_capabilities_internals_resources.pak",
+      "$root_gen_dir/components/signin_internals_resources.pak",
+      "$root_gen_dir/components/sync_service_sync_internals_resources.pak",
+      "$root_gen_dir/components/translate_internals_resources.pak",
+      "$root_gen_dir/components/ukm_resources.pak",
+    ]
+  }
 
   if (enable_vr) {
     sources += [ "$root_gen_dir/content/webxr_internals_resources.pak" ]
@@ -585,7 +591,7 @@ repack("dev_ui_paks") {
       "$root_gen_dir/chrome/notifications_internals_resources.pak",
       "$root_gen_dir/chrome/webapks_resources.pak",
     ]
-  } else {
+  } else if (!is_lite_client) {
     sources += [
       "$root_gen_dir/chrome/color_pipeline_internals_resources.pak",
       "$root_gen_dir/chrome/critical_actions_resources.pak",
@@ -609,13 +615,13 @@ repack("dev_ui_paks") {
         [ "$root_gen_dir/chrome/on_device_translation_internals_resources.pak" ]
   }
 
-  if (enable_session_service) {
+  if (enable_session_service && !is_lite_client) {
     sources += [ "$root_gen_dir/chrome/tab_strip_internals_resources.pak" ]
   }
 
   deps = [ ":dev_ui_resources" ]
 
-  if (enable_devtools_frontend) {
+  if (enable_devtools_frontend && !is_lite_client) {
     sources +=
         [ "$root_gen_dir/content/browser/devtools/devtools_resources.pak" ]
 

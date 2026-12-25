@@ -71,6 +71,7 @@ target(link_target_type, "child") {
 
   deps = [
     "//base",
+    "//build:lite_client_buildflags",
     "//build/config/compiler:compiler_buildflags",
     "//cc/paint",
     "//components/attribution_reporting:features",

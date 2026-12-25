@@ -46,6 +46,7 @@ source_set("public") {
   deps = [
     "//base",
     "//base:i18n",
+    "//build:lite_client_buildflags",
     "//components/keyed_service/core",
     "//components/segmentation_platform/embedder/home_modules:constants",
     "//services/metrics/public/cpp:metrics_cpp",

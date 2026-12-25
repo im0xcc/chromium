@@ -12,6 +12,7 @@ source_set("impl") {
   deps = [
     ":domain_reliability",
     "//base",
+    "//build:lite_client_buildflags",
     "//chrome/common:constants",
   ]
 }

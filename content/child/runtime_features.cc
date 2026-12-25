@@ -17,6 +17,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "cc/base/features.h"
 #include "components/attribution_reporting/features.h"
 #include "components/content_settings/core/common/features.h"
@@ -621,6 +622,37 @@ void SetRuntimeFeaturesDefaultsAndUpdateFromArgs(
         command_line.GetSwitchValueASCII(blink::switches::kXSLTEnabledPolicy);
     WebRuntimeFeatures::EnableXSLT(value == "true");
   }
+
+#if BUILDFLAG(IS_LITE_CLIENT)
+  // Lite Client disables non-essential advertising, identity, ML, and
+  // specialized hardware Web APIs while preserving core web standards,
+  // Printing, and WebRTC.
+  static constexpr const char* kLiteClientDisabledBlinkFeatures[] = {
+      "TopicsAPI",
+      "AttributionReporting",
+      "FencedFrames",
+      "WebUSB",
+      "WebBluetooth",
+      "WebHID",
+      "Serial",
+      "WebNFC",
+      "WebXR",
+      "ComputePressure",
+      "Presentation",
+      "PaymentRequest",
+      "FedCm",
+      "WebOTP",
+      "ScriptedSpeechRecognition",
+      "BarcodeDetector",
+      "FaceDetector",
+      "TextDetector",
+      "EyeDropperAPI",
+      "DigitalGoods",
+  };
+  for (const char* feature : kLiteClientDisabledBlinkFeatures) {
+    WebRuntimeFeatures::EnableFeatureFromString(feature, false);
+  }
+#endif  // BUILDFLAG(IS_LITE_CLIENT)
 
   ResolveInvalidConfigurations();
 }

@@ -7,34 +7,41 @@
 #include "base/feature_list.h"
 #include "base/strings/strcat.h"
 #include "build/build_config.h"
+#include "build/lite_client_buildflags.h"
 #include "components/segmentation_platform/embedder/home_modules/constants.h"
 
 namespace segmentation_platform::features {
 
+constexpr auto kSegmentationDefaultState =
+#if BUILDFLAG(IS_LITE_CLIENT)
+    base::FEATURE_DISABLED_BY_DEFAULT;
+#else
+    base::FEATURE_ENABLED_BY_DEFAULT;
+#endif
+
 BASE_FEATURE(kSegmentationPlatformFeature,
              "SegmentationPlatform",
-             base::FEATURE_ENABLED_BY_DEFAULT);
+             kSegmentationDefaultState);
 
 BASE_FEATURE(kSegmentationPlatformUkmEngine,
 
-#if BUILDFLAG(IS_CHROMEOS)
+#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LITE_CLIENT)
              base::FEATURE_DISABLED_BY_DEFAULT);
 #else
              base::FEATURE_ENABLED_BY_DEFAULT);
 #endif
 
 BASE_FEATURE(kSegmentationPlatformAdaptiveToolbarV2Feature,
-             base::FEATURE_ENABLED_BY_DEFAULT);
+             kSegmentationDefaultState);
 
 BASE_FEATURE(kSegmentationPlatformLowEngagementFeature,
-             base::FEATURE_ENABLED_BY_DEFAULT);
+             kSegmentationDefaultState);
 
-BASE_FEATURE(kShoppingUserSegmentFeature, base::FEATURE_ENABLED_BY_DEFAULT);
+BASE_FEATURE(kShoppingUserSegmentFeature, kSegmentationDefaultState);
 
-BASE_FEATURE(kSegmentationPlatformSearchUser, base::FEATURE_ENABLED_BY_DEFAULT);
+BASE_FEATURE(kSegmentationPlatformSearchUser, kSegmentationDefaultState);
 
-BASE_FEATURE(kSegmentationPlatformDeviceSwitcher,
-             base::FEATURE_ENABLED_BY_DEFAULT);
+BASE_FEATURE(kSegmentationPlatformDeviceSwitcher, kSegmentationDefaultState);
 
 BASE_FEATURE(kSegmentationPlatformFeedSegmentFeature,
 #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
