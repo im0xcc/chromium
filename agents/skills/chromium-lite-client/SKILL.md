@@ -148,7 +148,31 @@ because `app-Info.plist` sets `CFBundleIconName = AppIcon` (read from
 
 ---
 
-## Workflow 6: Build, Verify & Document
+## Workflow 6: Rebrand App Name & Bundle ID
+
+Current brand: **Aether** (`com.im0xcc.aether`, `Aether.app`,
+`~/Library/Application Support/Aether`). To rename again cleanly without
+breaking Chinese `zh-CN` GRIT translations:
+
+1. Update `chrome/app/theme/chromium/BRANDING` (`PRODUCT_FULLNAME`,
+   `PRODUCT_SHORTNAME`, `MAC_BUNDLE_ID`, `COMPANY_*`, `COPYRIGHT`).
+   `chrome/app/app-Info.plist` already uses `CrProductDirName = ${CHROMIUM_SHORT_NAME}`.
+2. Run the GRIT-fingerprint-preserving rebrand script (remaps `<translation id>`
+   fingerprints in `*_zh-CN.xtb` so localized strings never fall back to English):
+   ```bash
+   python3 tools/lite_client/rebrand_strings.py <OldBrand> <NewBrand>
+   ```
+3. Regenerate horizontal wordmark PNGs (reads `PRODUCT_SHORTNAME` from `BRANDING`):
+   ```bash
+   swift tools/lite_client/update_icons.swift
+   ```
+4. Re-run `./tools/lite_client/build_mac_universal.sh --gn-only`, rebuild
+   `autoninja -C out/LiteArm64 -j 6 chrome`, and run `smoke_test.sh` (both
+   scripts auto-read `PRODUCT_FULLNAME` from `BRANDING`).
+
+---
+
+## Workflow 7: Build, Verify & Document
 
 1. **Validate GN on both architectures** (whenever `.gn`/`.gni` files change):
    ```bash

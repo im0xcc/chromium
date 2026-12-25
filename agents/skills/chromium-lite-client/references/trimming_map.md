@@ -12,6 +12,7 @@
 | Pak & bundle trimming | `chrome/chrome_paks.gni`, `chrome/browser/resources/BUILD.gn`, `chrome/BUILD.gn` |
 | Master documentation | `docs/lite_client_trimming.md` |
 | Icon generator & master artwork | `tools/lite_client/update_icons.swift`, `tools/lite_client/icon_source/` |
+| Brand name, Bundle ID & string rebranding | `chrome/app/theme/chromium/BRANDING`, `chrome/app/app-Info.plist` (`CrProductDirName`), `tools/lite_client/rebrand_strings.py`, `chrome/app/chromium_strings.grd`, `chrome/app/resources/chromium_strings_zh-CN.xtb`, `components/components_chromium_strings.grd`, `components/strings/components_chromium_strings_zh-CN.xtb` |
 | macOS app icons (5 layers) | `chrome/app/theme/chromium/mac/{app.icns,Assets.car,Assets.xcassets/*}`, `chrome/app/theme/chromium/product_logo*`, `chrome/app/theme/default_{100,200}_percent/chromium/*`, `components/resources/default_{100,200}_percent/chromium/*`, `components/vector_icons/chromium/{product,product_refresh}.icon`, `chrome/app/vector_icons/chrome_product.icon` |
 
 ## 2. Trimmed Modules -> Exact Source Locations

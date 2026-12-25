@@ -16,6 +16,8 @@ OUT_X64="out/LiteX64"
 OUT_UNIV="out/LiteUniversal"
 MODE="universal"
 JOBS="${JOBS:-6}"
+APP_NAME="$(awk -F= '/^PRODUCT_FULLNAME=/{print $2}' chrome/app/theme/chromium/BRANDING | tr -d '\r')"
+APP_NAME="${APP_NAME:-Chromium}"
 
 for arg in "$@"; do
   case "${arg}" in
@@ -56,22 +58,22 @@ echo "==> Building chrome (arm64) in ${OUT_ARM64} (-j ${JOBS})"
 autoninja -C "${OUT_ARM64}" -j "${JOBS}" chrome
 
 if [[ "${MODE}" == "arm64" ]]; then
-  echo "==> arm64 build complete: ${OUT_ARM64}/Chromium.app"
-  du -sh "${OUT_ARM64}/Chromium.app"
+  echo "==> arm64 build complete: ${OUT_ARM64}/${APP_NAME}.app"
+  du -sh "${OUT_ARM64}/${APP_NAME}.app"
   exit 0
 fi
 
 echo "==> Building chrome (x64) in ${OUT_X64} (-j ${JOBS})"
 autoninja -C "${OUT_X64}" -j "${JOBS}" chrome
 
-echo "==> Merging arm64 + x64 into macOS Universal bundle: ${OUT_UNIV}/Chromium.app"
-rm -rf "${OUT_UNIV}/Chromium.app"
+echo "==> Merging arm64 + x64 into macOS Universal bundle: ${OUT_UNIV}/${APP_NAME}.app"
+rm -rf "${OUT_UNIV}/${APP_NAME}.app"
 mkdir -p "${OUT_UNIV}"
 python3 chrome/installer/mac/universalizer.py \
-  "${OUT_ARM64}/Chromium.app" \
-  "${OUT_X64}/Chromium.app" \
-  "${OUT_UNIV}/Chromium.app"
+  "${OUT_ARM64}/${APP_NAME}.app" \
+  "${OUT_X64}/${APP_NAME}.app" \
+  "${OUT_UNIV}/${APP_NAME}.app"
 
 echo "==> Verifying universal Mach-O binary:"
-lipo -info "${OUT_UNIV}/Chromium.app/Contents/MacOS/Chromium"
-du -sh "${OUT_UNIV}/Chromium.app"
+lipo -info "${OUT_UNIV}/${APP_NAME}.app/Contents/MacOS/${APP_NAME}"
+du -sh "${OUT_UNIV}/${APP_NAME}.app"

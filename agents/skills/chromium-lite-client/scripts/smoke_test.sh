@@ -5,9 +5,11 @@
 
 set -euo pipefail
 
-APP_PATH="${1:-out/LiteArm64/Chromium.app}"
-BIN="${APP_PATH}/Contents/MacOS/Chromium"
-RES_DIR="${APP_PATH}/Contents/Frameworks/Chromium Framework.framework/Versions/Current/Resources"
+APP_NAME="$(awk -F= '/^PRODUCT_FULLNAME=/{print $2}' chrome/app/theme/chromium/BRANDING | tr -d '\r')"
+APP_NAME="${APP_NAME:-Chromium}"
+APP_PATH="${1:-out/LiteArm64/${APP_NAME}.app}"
+BIN="${APP_PATH}/Contents/MacOS/${APP_NAME}"
+RES_DIR="${APP_PATH}/Contents/Frameworks/${APP_NAME} Framework.framework/Versions/Current/Resources"
 PORT=19229
 PROFILE_DIR="$(mktemp -d /tmp/lite-client-smoke.XXXXXX)"
 LOG_FILE="${PROFILE_DIR}/browser.log"

@@ -1,6 +1,7 @@
 # Chromium 轻量客户端深度裁剪文档（基于 M160.0.8191.0）
 
 - **工作分支**：`lite-client`（基于 `trim` / `fork/main` @ `1c61649f2f` 切出）
+- **产品名称与标识**：**Aether**（`Aether.app` / `Aether Framework.framework` / `Aether Helper.app`，Bundle ID：`com.im0xcc.aether`，数据目录：`~/Library/Application Support/Aether`）
 - **基线版本**：Chromium `160.0.8191.0`（V8 `16.0.138`）
 - **目标平台**：macOS Universal（`arm64` + `x64`）
 - **产品形态**：保留完整浏览器基础体验（标签页、地址栏、下载、历史、书签、设置、TLS/证书校验），对其余可裁剪的编译参数、资源 `.pak`、语言包、macOS 预装数据、打印、WebRTC、后台服务、UI/WebUI 与非核心 Web API 做尽可能彻底的裁剪。
@@ -49,7 +50,9 @@
 | `tools/lite_client/args_mac_arm64.gn` | 新增 | macOS Apple Silicon (`arm64`) GN 配置 |
 | `tools/lite_client/args_mac_x64.gn` | 新增 | macOS Intel (`x64`) GN 配置 |
 | `tools/lite_client/build_mac_universal.sh` | 新增 | 一键构建脚本（支持 `--gn-only`、`--arm64-only` 及默认 `arm64 + x64` 编译并调用 `chrome/installer/mac/universalizer.py` 合并 Universal `.app`；默认 `JOBS=6` 适配 24 GB 内存环境，可通过 `JOBS=N` 覆盖） |
-| `tools/lite_client/update_icons.swift`、`tools/lite_client/icon_source/*` | 新增 | 零依赖 macOS 全量图标替换脚本（调用 CoreGraphics/CoreText/`iconutil`/`xcrun actool`），从单一 1024×1024 主图一键生成并替换全部 5 层共 38 个图标文件 |
+| `tools/lite_client/update_icons.swift`、`tools/lite_client/icon_source/*` | 新增 | 零依赖 macOS 全量图标替换脚本（调用 CoreGraphics/CoreText/`iconutil`/`xcrun actool`），从单一 1024×1024 主图一键生成并替换全部 5 层共 38 个图标文件（自动从 `BRANDING` 读取品牌名渲染横版文字 Logo） |
+| `tools/lite_client/rebrand_strings.py` | 新增 | 借助 Chromium 原生 GRIT 解析器批量更名 `.grd` 与 `zh-CN.xtb` 文案并自动重映射消息指纹 ID，防止中文界面回退英文 |
+| `chrome/app/theme/chromium/BRANDING`、`chrome/app/app-Info.plist`、`chrome/app/chromium_strings.grd`、`chrome/app/resources/chromium_strings_zh-CN.xtb`、`components/components_chromium_strings.grd`、`components/strings/components_chromium_strings_zh-CN.xtb` | 修改 | 彻底更名为 **Aether**（`com.im0xcc.aether`、`CrProductDirName = Aether`、`Aether.app` / `Aether Framework` / `Aether Helper`、全部 542 条中英文 UI/系统权限文案与 `InfoPlist.strings`） |
 | `chrome/app/theme/chromium/mac/{app.icns,Assets.car,Assets.xcassets/*}`、`chrome/app/theme/chromium/product_logo*`、`chrome/app/theme/default_{100,200}_percent/chromium/*`、`components/resources/default_{100,200}_percent/chromium/*`、`components/vector_icons/chromium/{product,product_refresh}.icon`、`chrome/app/vector_icons/chrome_product.icon` | 修改 | 全量 5 层程序图标替换（Dock/Finder/Alerts Helper 系统图标、UI 1x/2x 位图、状态栏单色模板图标、`chrome://version` 大 Logo 与内置页 Favicon、SVG 及 Skia `.icon` 矢量图标） |
 
 ### 3.2 核心功能、AI/ML 与后台网络源码裁剪（均受 `BUILDFLAG(IS_LITE_CLIENT)` 控制）
@@ -186,7 +189,9 @@ touch out/LiteArm64/Chromium.app
 - [x] **Web API 裁剪实测生效**：页面 JS 实测结果：
   - 已裁 API 均为 `undefined`：`navigator.usb`、`navigator.bluetooth`、`navigator.hid`、`navigator.serial`、`navigator.xr`、`window.PaymentRequest`、`navigator.mediaDevices.getDisplayMedia`、`window.EyeDropper`
   - 核心 Web API 正常可用：`fetch`（`function`）、`HTMLCanvasElement`（`function`）
-- [x] **全量图标替换与回归验收**：替换全部 5 层共 38 个图标文件（含 `app.icns`、`Assets.car`、Alerts Helper 图标、1x/2x 位图、`chrome://version` Logo、内置页 Favicon、SVG 及 3 个 Skia `.icon` 矢量文件），增量重编成功并通过 `agents/skills/chromium-lite-client/scripts/smoke_test.sh` 全项检查（重编后单架构整包 **318 MB**，因高分 1024px `Assets.car` 与 `app.icns` 含完整 Retina 尺寸）
+- [x] **彻底更名 Aether 与实机验收**：
+  - 产出 `out/LiteArm64/Aether.app`（**318 MB**，版本 `Aether 160.0.8191.0`），`CFBundleIdentifier = com.im0xcc.aether`、`CrProductDirName = Aether`、`en.lproj` 与 `zh_CN.lproj` 的 `InfoPlist.strings` 全部正确中文化
+  - 主进程与子进程均为 `Aether` / `Aether Helper` / `Aether Framework`，`smoke_test.sh` 全项通过
 
 ### 6.3 待手动桌面 GUI 验收项
 - [ ] 双击/命令行打开 `out/LiteArm64/Chromium.app`，确认多标签浏览、地址栏、下载、历史、书签、设置页面与中文界面正常

@@ -16,6 +16,20 @@ let masterPath = args.count > 1
     ? args[1]
     : "\(srcRoot)/tools/lite_client/icon_source/master_fullbleed.png"
 
+func readBrandShortName() -> String {
+    let brandingPath = "\(srcRoot)/chrome/app/theme/chromium/BRANDING"
+    if let content = try? String(contentsOfFile: brandingPath, encoding: .utf8) {
+        for line in content.split(separator: "\n") {
+            if line.hasPrefix("PRODUCT_SHORTNAME=") {
+                return String(line.dropFirst("PRODUCT_SHORTNAME=".count))
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+    }
+    return "Chromium"
+}
+let brandName = args.count > 2 ? args[2] : readBrandShortName()
+
 guard let nsImage = NSImage(contentsOfFile: masterPath),
       let masterCG = nsImage.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
     fputs("ERROR: Failed to load master image at \(masterPath)\n", stderr)
@@ -197,7 +211,7 @@ func renderWordmark(icon: CGImage, width: Int, height: Int, whiteText: Bool) -> 
         .foregroundColor: textColor,
         .kern: -0.3 * (h / 32.0)
     ]
-    let attrStr = NSAttributedString(string: "Chromium", attributes: attrs)
+    let attrStr = NSAttributedString(string: brandName, attributes: attrs)
     let line = CTLineCreateWithAttributedString(attrStr)
     var ascent: CGFloat = 0
     var descent: CGFloat = 0
