@@ -48,6 +48,9 @@ EnterpriseProxyServiceFactory::~EnterpriseProxyServiceFactory() = default;
 std::unique_ptr<KeyedService>
 EnterpriseProxyServiceFactory::BuildServiceInstanceForBrowserContext(
     content::BrowserContext* context) const {
+#if !BUILDFLAG(ENTERPRISE_PROXY)
+  return nullptr;
+#else
   if (!enterprise_net::IsDynamicRouteFetchingEnabled()) {
     return nullptr;
   }
@@ -70,6 +73,7 @@ EnterpriseProxyServiceFactory::BuildServiceInstanceForBrowserContext(
       profile->GetPrefs(), auth_service, std::move(url_loader_factory_callback),
       enterprise::ProfileIdServiceFactory::GetForProfile(profile),
       net::NetLog::Get());
+#endif  // !BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 bool EnterpriseProxyServiceFactory::ServiceIsCreatedWithBrowserContext() const {

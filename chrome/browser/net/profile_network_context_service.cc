@@ -41,6 +41,7 @@
 #include "chrome/browser/net/system_network_context_manager.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/signin_util.h"
+#include "components/signin/public/base/signin_buildflags.h"
 #include "chrome/browser/ssl/sct_reporting_service.h"
 #include "chrome/browser/ssl/sct_reporting_service_factory.h"
 #include "chrome/browser/ssl/ssl_config_overlay.h"
@@ -1588,7 +1589,8 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
   network_context_params->device_bound_sessions_restricted_sites =
       signin_util::GetDeviceBoundSessionRestrictedSites();
 
-#if BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS)
+#if BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS) && \
+    BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
   if (base::FeatureList::IsEnabled(net::features::kDeviceBoundSessions) &&
       base::FeatureList::IsEnabled(
           network::features::kUseUnexportableKeyServiceInBrowserProcess)) {

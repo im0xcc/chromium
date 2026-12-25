@@ -11,6 +11,7 @@
 #include "base/notreached.h"
 #include "base/values.h"
 #include "build/build_config.h"
+#include "components/enterprise/buildflags/buildflags.h"
 #include "components/enterprise/net/core/proxy_policy_utils.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/core/common/policy_namespace.h"
@@ -78,8 +79,9 @@ net::ProxyChain ProxyOverrideRuleProxyFromString(std::string_view raw_value) {
 }
 
 bool AreUserProxyOverrideRulesAllowed(policy::PolicyService* policy_service) {
-#if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
-    BUILDFLAG(IS_ANDROID)
+#if (BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || \
+     BUILDFLAG(IS_ANDROID)) &&                                        \
+    BUILDFLAG(ENTERPRISE_PROXY)
   if (policy_service) {
     const policy::PolicyMap& policies = policy_service->GetPolicies(
         policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, std::string()));
@@ -91,11 +93,9 @@ bool AreUserProxyOverrideRulesAllowed(policy::PolicyService* policy_service) {
   }
 
   return false;
-#else   // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) ||
-        // BUILDFLAG(IS_ANDROID)
+#else
   return true;
-#endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) ||
-        // BUILDFLAG(IS_ANDROID)
+#endif
 }
 
 bool IsUserOrExtensionProxyOverrideRules(const PrefService* pref_service) {

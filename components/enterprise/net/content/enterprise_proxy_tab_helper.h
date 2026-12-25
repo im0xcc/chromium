@@ -12,6 +12,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "components/enterprise/buildflags/buildflags.h"
 #include "components/enterprise/net/core/enterprise_proxy_error_service.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -97,9 +98,11 @@ class EnterpriseProxyTabHelper : public content::WebContentsObserver,
   // the static error page itself hits a disguised-error `url=`, Chrome falls
   // back to the built-in error interstitial instead of looping.
   int64_t error_redirect_navigation_id_ = 0;
+#if BUILDFLAG(ENTERPRISE_PROXY)
   base::ScopedObservation<EnterpriseProxyErrorService,
                           EnterpriseProxyErrorService::Observer>
       error_service_observation_{this};
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
   ui::ScopedUnownedUserData<EnterpriseProxyTabHelper> scoped_unowned_user_data_;
   base::WeakPtrFactory<EnterpriseProxyTabHelper> weak_ptr_factory_{this};
 };

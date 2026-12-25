@@ -56,6 +56,9 @@ bool EnterpriseNetworkAuthServiceFactory::ServiceIsNULLWhileTesting() const {
 std::unique_ptr<KeyedService>
 EnterpriseNetworkAuthServiceFactory::BuildServiceInstanceForBrowserContext(
     content::BrowserContext* context) const {
+#if !BUILDFLAG(ENTERPRISE_PROXY)
+  return nullptr;
+#else
   if (!enterprise_net::IsDynamicRouteFetchingEnabled()) {
     return nullptr;
   }
@@ -74,4 +77,5 @@ EnterpriseNetworkAuthServiceFactory::BuildServiceInstanceForBrowserContext(
       profile->GetPrefs(),
       enterprise::ProfileIdServiceFactory::GetForProfile(profile),
       chrome::GetChannel());
+#endif  // !BUILDFLAG(ENTERPRISE_PROXY)
 }

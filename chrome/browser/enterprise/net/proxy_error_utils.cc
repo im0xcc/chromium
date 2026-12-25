@@ -22,6 +22,9 @@ namespace enterprise_net {
 content::mojom::AlternativeErrorPageOverrideInfoPtr
 GetEnterpriseProxyErrorPageInfo(content::NavigationHandle& navigation_handle,
                                 content::BrowserContext* browser_context) {
+#if !BUILDFLAG(ENTERPRISE_PROXY)
+  return nullptr;
+#else
   if (!IsEnterpriseProxyErrorHandlingEnabled()) {
     return nullptr;
   }
@@ -52,6 +55,7 @@ GetEnterpriseProxyErrorPageInfo(content::NavigationHandle& navigation_handle,
   alternative_error_page_override_info->alternative_error_page_params =
       std::move(params);
   return alternative_error_page_override_info;
+#endif  // !BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 }  // namespace enterprise_net

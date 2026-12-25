@@ -6,6 +6,7 @@
 #define UI_ACCESSIBILITY_PLATFORM_AX_PRIVATE_WEBKIT_CONSTANTS_MAC_H_
 
 #include <Availability.h>
+#include <CoreFoundation/CoreFoundation.h>
 #import <Foundation/Foundation.h>
 
 #include "base/component_export.h"
@@ -159,5 +160,18 @@ COMPONENT_EXPORT(AX_PLATFORM) const char* ToString(AXTextSelectionGranularity);
 COMPONENT_EXPORT(AX_PLATFORM) const char* ToString(AXTextEditType);
 
 }  // namespace ui
+
+
+// macOS 26 SDK compatibility notifications for building with macOS 15.x SDK.
+#if !defined(__MAC_26_0)
+#ifndef kAXSelectedTextMarkerRangeAttribute
+#define kAXSelectedTextMarkerRangeAttribute CFSTR("AXSelectedTextMarkerRange")
+#endif
+#define kAXExpandedChangedNotification CFSTR("AXExpandedChanged")
+#define kAXInvalidStatusChangedNotification CFSTR("AXInvalidStatusChanged")
+#define kAXLiveRegionChangedNotification CFSTR("AXLiveRegionChanged")
+#define kAXLiveRegionCreatedNotification CFSTR("AXLiveRegionCreated")
+#define kAXLoadCompleteNotification CFSTR("AXLoadComplete")
+#endif  // !defined(__MAC_26_0)
 
 #endif  // UI_ACCESSIBILITY_PLATFORM_AX_PRIVATE_WEBKIT_CONSTANTS_MAC_H_

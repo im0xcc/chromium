@@ -22,6 +22,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/media/cast_mirroring_service_host.h"
 #include "chrome/browser/media/cast_remoting_connector.h"
+#include "media/media_buildflags.h"
 #include "chrome/browser/media/router/discovery/mdns/cast_media_sink_service_impl.h"
 #include "chrome/browser/media/router/media_router_feature.h"
 #include "chrome/browser/media/router/mojo/media_router_mojo_metrics.h"
@@ -182,13 +183,16 @@ void MediaRouterDesktop::CreateRoute(const MediaSource::Id& source_id,
 
   const MediaSource source(source_id);
   if (source.IsTabMirroringSource()) {
+#if BUILDFLAG(ENABLE_MEDIA_REMOTING)
     // Ensure the CastRemotingConnector is created before mirroring starts.
     CastRemotingConnector* const connector =
         CastRemotingConnector::Get(web_contents);
     connector->ResetRemotingPermission();
+#endif  // BUILDFLAG(ENABLE_MEDIA_REMOTING)
 
     MediaRouterMojoMetrics::RecordTabMirroringMetrics(web_contents);
   } else if (source.IsRemotePlaybackSource() && web_contents) {
+#if BUILDFLAG(ENABLE_MEDIA_REMOTING)
     if (CastRemotingConnector* const connector =
             CastRemotingConnector::Get(web_contents)) {
       std::optional<url::Origin> authorized_origin;
@@ -218,6 +222,7 @@ void MediaRouterDesktop::CreateRoute(const MediaSource::Id& source_id,
           },
           web_contents->GetWeakPtr(), std::move(callback));
     }
+#endif  // BUILDFLAG(ENABLE_MEDIA_REMOTING)
   }
 
   if (IsSiteInitiatedMirroringSource(source_id)) {

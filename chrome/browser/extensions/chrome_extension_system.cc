@@ -287,6 +287,7 @@ void ChromeExtensionSystem::Shared::Init(bool extensions_enabled) {
   // extensions.
   quota_service_ = std::make_unique<QuotaService>();
 
+#if !BUILDFLAG(IS_LITE_CLIENT)
   bool skip_session_extensions = false;
   auto* component_loader = ComponentLoader::Get(profile_);
 #if BUILDFLAG(IS_CHROMEOS)
@@ -304,6 +305,7 @@ void ChromeExtensionSystem::Shared::Init(bool extensions_enabled) {
 #else
   component_loader->AddDefaultComponentExtensions(skip_session_extensions);
 #endif
+#endif  // !BUILDFLAG(IS_LITE_CLIENT)
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
   app_sorting_ = std::make_unique<ChromeAppSorting>(profile_);

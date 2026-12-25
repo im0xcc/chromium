@@ -6,6 +6,7 @@
 
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/enterprise/net/enterprise_proxy_error_service_factory.h"
+#include "components/enterprise/buildflags/buildflags.h"
 #include "chrome/browser/preloading/prefetch/no_state_prefetch/chrome_no_state_prefetch_contents_delegate.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/login/login_handler.h"
@@ -124,6 +125,7 @@ void HttpAuthCoordinator::Flow::WrapperDestroyed() {
 
 bool HttpAuthCoordinator::Flow::ForwardToEnterpriseProxy(
     content::BrowserContext* browser_context) {
+#if BUILDFLAG(ENTERPRISE_PROXY)
   if (!auth_info_.is_proxy || !browser_context) {
     return false;
   }
@@ -160,6 +162,9 @@ bool HttpAuthCoordinator::Flow::ForwardToEnterpriseProxy(
       *std::move(interception),
       base::BindOnce(&Flow::OnCredentials, GetWeakPtr()));
   return true;
+#else
+  return false;
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 bool HttpAuthCoordinator::Flow::ForwardToExtension(

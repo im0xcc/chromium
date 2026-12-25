@@ -14,6 +14,7 @@
 #include "build/branding_buildflags.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
+#include "components/signin/public/base/signin_buildflags.h"
 #include "chrome/browser/glic/glic_profile_manager.h"
 #include "chrome/browser/glic/host/glic_synthetic_trial_manager.h"
 #include "chrome/browser/glic/public/glic_enabling.h"
@@ -160,7 +161,8 @@ void GlobalFeatures::PostBrowserProcessInit() {
   }
 #endif
 
-#if BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS)
+#if BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS) && \
+    BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
   // Check the feature first. On Windows, asking for the key provider loads
   // tbs.dll on the UI thread.
   if (base::FeatureList::IsEnabled(
@@ -172,7 +174,8 @@ void GlobalFeatures::PostBrowserProcessInit() {
         unexportable_keys::UnexportableKeyObsoleteProfileGarbageCollector>(
         g_browser_process->profile_manager());
   }
-#endif  // BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS)
+#endif  // BUILDFLAG(ENABLE_DEVICE_BOUND_SESSIONS) &&
+        // BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
 
   ip_address_space_overrides_prefs_observer_ = std::make_unique<
       local_network_access::IPAddressSpaceOverridesPrefsObserver>(

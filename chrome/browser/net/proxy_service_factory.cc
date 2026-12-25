@@ -60,10 +60,14 @@ ProxyServiceFactory::CreatePrefProxyConfigTrackerOfProfile(
 #if BUILDFLAG(IS_CHROMEOS)
   return std::make_unique<ash::ProxyConfigServiceImpl>(
       profile_prefs, local_state_prefs, nullptr);
-#else
+#elif BUILDFLAG(ENTERPRISE_PROXY)
   return std::make_unique<PrefProxyConfigTrackerImpl>(
       profile_prefs, /*proxy_config_service_task_runner=*/nullptr,
       policy_service, enterprise_proxy_service, record_affiliation_metrics);
+#else
+  return std::make_unique<PrefProxyConfigTrackerImpl>(
+      profile_prefs, /*proxy_config_service_task_runner=*/nullptr,
+      policy_service, record_affiliation_metrics);
 #endif  // BUILDFLAG(IS_CHROMEOS)
 }
 

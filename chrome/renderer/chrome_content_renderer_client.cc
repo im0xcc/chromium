@@ -1513,7 +1513,7 @@ ChromeContentRendererClient::GetSupportedKeySystems(
 #if BUILDFLAG(ENABLE_LIBRARY_CDMS) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
   return GetChromeKeySystems(render_frame, std::move(cb));
 #else
-  std::move(cb).Run({});
+  std::move(cb).Run({}, {});
   return nullptr;
 #endif
 }

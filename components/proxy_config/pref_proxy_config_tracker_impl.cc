@@ -28,6 +28,7 @@
     BUILDFLAG(IS_ANDROID)
 #include "base/check.h"
 #include "base/metrics/histogram_functions.h"
+#include "components/enterprise/buildflags/buildflags.h"
 #include "components/enterprise/net/core/proxy_policy_utils.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/core/common/policy_namespace.h"
@@ -203,6 +204,7 @@ net::ProxyConfigService::ConfigAvailability SelectBaseProxyConfig(
 proxy_config::ProxyPlatformAffiliationImpact ComputePlatformAffiliationImpact(
     const PrefService* pref_service,
     policy::PolicyService* policy_service) {
+#if BUILDFLAG(ENTERPRISE_PROXY)
   if (!proxy_config::IsUserOrExtensionProxyOverrideRules(pref_service)) {
     return proxy_config::ProxyPlatformAffiliationImpact::kUnaffected;
   }
@@ -218,6 +220,9 @@ proxy_config::ProxyPlatformAffiliationImpact ComputePlatformAffiliationImpact(
              ? proxy_config::ProxyPlatformAffiliationImpact::
                    kAllowedByForAllUsers
              : proxy_config::ProxyPlatformAffiliationImpact::kWouldBeBlocked;
+#else
+  return proxy_config::ProxyPlatformAffiliationImpact::kUnaffected;
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
 }
 #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) ||
         // BUILDFLAG(IS_ANDROID)

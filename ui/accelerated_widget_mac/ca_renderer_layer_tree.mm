@@ -57,16 +57,18 @@ BASE_FEATURE(kShowMacRenderPassDrawQuadBorders,
 #if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
 // Use the CALayer contentsHeadroom attribute, if available.
 BASE_FEATURE(kUseCALayerContentsHeadroom, base::FEATURE_ENABLED_BY_DEFAULT);
+#endif
 
 bool UseCALayerContentsHeadroom() {
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
   if (@available(macOS 26, iOS 26, *)) {
     static bool feature_enabled =
         base::FeatureList::IsEnabled(kUseCALayerContentsHeadroom);
     return feature_enabled;
   }
+#endif
   return false;
 }
-#endif
 
 // Computes the CALayer `cornerRadius` (in `rrect` units) and `maskedCorners`
 // for `rrect` if it can be represented natively by CALayer (no rounded corners,

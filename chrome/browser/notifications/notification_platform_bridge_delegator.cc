@@ -126,7 +126,13 @@ void NotificationPlatformBridgeDelegator::Display(
     const message_center::Notification& notification,
     std::unique_ptr<NotificationCommon::Metadata> metadata) {
   NotificationPlatformBridge* bridge = GetBridgeForType(notification_type);
+#if BUILDFLAG(ENABLE_CHROME_NOTIFICATIONS)
   CHECK(bridge, base::NotFatalUntil::M161);
+#else
+  if (!bridge) {
+    return;
+  }
+#endif
   if (bridge == message_center_bridge_ &&
       system_bridge_available_subscription_ &&
       NotificationPlatformBridge::CanHandleType(notification_type)) {
@@ -154,7 +160,13 @@ void NotificationPlatformBridgeDelegator::Close(
     const std::string& notification_id) {
   message_center_fallback_ids_.erase(notification_id);
   NotificationPlatformBridge* bridge = GetBridgeForType(notification_type);
+#if BUILDFLAG(ENABLE_CHROME_NOTIFICATIONS)
   CHECK(bridge, base::NotFatalUntil::M161);
+#else
+  if (!bridge) {
+    return;
+  }
+#endif
   bridge->Close(profile_, notification_id);
 }
 
@@ -165,7 +177,14 @@ void NotificationPlatformBridgeDelegator::GetDisplayed(
   // there would be only one bridge to query from.
   NotificationPlatformBridge* bridge =
       system_bridge_ ? system_bridge_.get() : message_center_bridge_.get();
+#if BUILDFLAG(ENABLE_CHROME_NOTIFICATIONS)
   CHECK(bridge, base::NotFatalUntil::M161);
+#else
+  if (!bridge) {
+    std::move(callback).Run({}, /*supports_synchronization=*/false);
+    return;
+  }
+#endif
   bridge->GetDisplayed(profile_, std::move(callback));
 }
 
@@ -177,7 +196,14 @@ void NotificationPlatformBridgeDelegator::GetDisplayedForOrigin(
   // there would be only one bridge to query from.
   NotificationPlatformBridge* bridge =
       system_bridge_ ? system_bridge_.get() : message_center_bridge_.get();
+#if BUILDFLAG(ENABLE_CHROME_NOTIFICATIONS)
   CHECK(bridge, base::NotFatalUntil::M161);
+#else
+  if (!bridge) {
+    std::move(callback).Run({}, /*supports_synchronization=*/false);
+    return;
+  }
+#endif
   bridge->GetDisplayedForOrigin(profile_, origin, std::move(callback));
 }
 
@@ -202,7 +228,9 @@ void NotificationPlatformBridgeDelegator::
   if (!success) {
     // Fall back to the message center if initialization failed. Initialization
     // must always succeed on platforms where the message center is unavailable.
+#if BUILDFLAG(ENABLE_CHROME_NOTIFICATIONS)
     CHECK(message_center_bridge_, base::NotFatalUntil::M161);
+#endif
     system_bridge_ = nullptr;
   }
 
@@ -226,8 +254,12 @@ void NotificationPlatformBridgeDelegator::
   // Close() and GetDisplayed() now only reach the system bridge, so close the
   // notifications that the message center shows instead of leaving them
   // orphaned.
-  for (const std::string& id :
-       std::exchange(message_center_fallback_ids_, {})) {
-    message_center_bridge_->Close(profile_, id);
+  if (message_center_bridge_) {
+    for (const std::string& id :
+         std::exchange(message_center_fallback_ids_, {})) {
+      message_center_bridge_->Close(profile_, id);
+    }
+  } else {
+    message_center_fallback_ids_.clear();
   }
 }

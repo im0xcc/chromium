@@ -48,6 +48,7 @@
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/shell_integration.h"
 #include "chrome/browser/signin/bound_session_credentials/unexportable_key_provider_config.h"
+#include "components/signin/public/base/signin_buildflags.h"
 #include "chrome/browser/ui/performance_controls/performance_controls_metrics.h"
 #include "chrome/browser/web_applications/sampling_metrics_provider.h"
 #include "chrome/common/channel_info.h"
@@ -991,7 +992,8 @@ void RecordStartupMetrics() {
 
 }  // namespace
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)) && \
+    BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
 // The startup TPM benchmark performs synchronous hardware crypto operations
 // that are invariant for a given machine. Subsample heavily on Stable, while
 // leaving pre-Stable channels unsampled for faster regression detection.
@@ -1012,7 +1014,8 @@ double GetTpmMetricsSamplingProbability(version_info::Channel channel) {
   }
   NOTREACHED();
 }
-#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#endif  // (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)) &&
+        // BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
 
 ChromeBrowserMainExtraPartsMetrics::ChromeBrowserMainExtraPartsMetrics()
     : display_count_(0) {}
@@ -1166,7 +1169,8 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
   }
 #endif  // BUILDFLAG(IS_WIN)
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)) && \
+    BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
   // Deliberately delayed and sampled to avoid contending with early crypto and
   // DBSC operations right after startup. The measurement runs slow TPM
   // operations, which must not block shutdown.
@@ -1180,7 +1184,8 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
                        unexportable_keys::GetDefaultConfig()),
         base::Seconds(45));
   }
-#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#endif  // (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)) &&
+        // BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
 
 #if defined(ARCH_CPU_X86_FAMILY) && \
     (BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS))

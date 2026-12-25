@@ -15,6 +15,7 @@ OUT_ARM64="out/LiteArm64"
 OUT_X64="out/LiteX64"
 OUT_UNIV="out/LiteUniversal"
 MODE="universal"
+JOBS="${JOBS:-6}"
 
 for arg in "$@"; do
   case "${arg}" in
@@ -51,8 +52,8 @@ if [[ "${MODE}" == "gn-only" ]]; then
   exit 0
 fi
 
-echo "==> Building chrome (arm64) in ${OUT_ARM64}"
-autoninja -C "${OUT_ARM64}" chrome
+echo "==> Building chrome (arm64) in ${OUT_ARM64} (-j ${JOBS})"
+autoninja -C "${OUT_ARM64}" -j "${JOBS}" chrome
 
 if [[ "${MODE}" == "arm64" ]]; then
   echo "==> arm64 build complete: ${OUT_ARM64}/Chromium.app"
@@ -60,8 +61,8 @@ if [[ "${MODE}" == "arm64" ]]; then
   exit 0
 fi
 
-echo "==> Building chrome (x64) in ${OUT_X64}"
-autoninja -C "${OUT_X64}" chrome
+echo "==> Building chrome (x64) in ${OUT_X64} (-j ${JOBS})"
+autoninja -C "${OUT_X64}" -j "${JOBS}" chrome
 
 echo "==> Merging arm64 + x64 into macOS Universal bundle: ${OUT_UNIV}/Chromium.app"
 rm -rf "${OUT_UNIV}/Chromium.app"

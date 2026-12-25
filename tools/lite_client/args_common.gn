@@ -36,11 +36,10 @@ v8_enable_debugging_features = false
 v8_enable_verification_features = false
 
 # === Printing & WebRTC Trimming ===
-# Note: On M160 desktop builds, `enable_printing` / `enable_print_preview` are
-# asserted by desktop guest_view/printing targets, so Print Preview & Printing
-# are disabled at runtime/UI/pak via `is_lite_client = true`, while CUPS and
-# Out-of-Process Printing are stripped at compile time.
-use_cups = false
+# Note: On M160 macOS builds, `enable_printing` / `enable_print_preview` /
+# `use_cups` are required by desktop printing/guest_view targets, so Printing
+# & Print Preview are disabled at runtime/UI/pak via `is_lite_client = true`,
+# while Out-of-Process Printing is stripped at compile time.
 enable_oop_printing = false
 
 # WebRTC & optional codecs trimming (OpenH264, gRPC, benchmarks, dav1d/AV1)

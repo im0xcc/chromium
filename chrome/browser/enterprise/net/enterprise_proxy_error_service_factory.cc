@@ -43,6 +43,9 @@ EnterpriseProxyErrorServiceFactory::~EnterpriseProxyErrorServiceFactory() =
 std::unique_ptr<KeyedService>
 EnterpriseProxyErrorServiceFactory::BuildServiceInstanceForBrowserContext(
     content::BrowserContext* context) const {
+#if !BUILDFLAG(ENTERPRISE_PROXY)
+  return nullptr;
+#else
   if (!enterprise_net::IsDynamicRouteFetchingEnabled()) {
     return nullptr;
   }
@@ -57,6 +60,7 @@ EnterpriseProxyErrorServiceFactory::BuildServiceInstanceForBrowserContext(
   }
   return std::make_unique<enterprise_net::EnterpriseProxyErrorService>(
       proxy_service);
+#endif  // !BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 bool EnterpriseProxyErrorServiceFactory::ServiceIsCreatedWithBrowserContext()

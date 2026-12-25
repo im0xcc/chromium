@@ -12239,7 +12239,7 @@ const FeatureEntry kFeatureEntries[] = {
      FEATURE_VALUE_TYPE(features::kReadAnythingOmniboxChip)},
 #endif
 
-#if BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_MAC) && BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
     {"unexportable-key-deletion",
      flag_descriptions::kUnexportableKeyDeletionName,
      flag_descriptions::kUnexportableKeyDeletionDescription, kOsMac,

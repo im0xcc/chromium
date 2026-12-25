@@ -35,9 +35,11 @@ EnterpriseProxyTabHelper::EnterpriseProxyTabHelper(
   // `error_service_` can be null (e.g., in Incognito/Guest profiles, when
   // dynamic route fetching is disabled, or in tests without a testing
   // factory).
+#if BUILDFLAG(ENTERPRISE_PROXY)
   if (error_service_) {
     error_service_observation_.Observe(error_service_);
   }
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 EnterpriseProxyTabHelper::~EnterpriseProxyTabHelper() = default;
@@ -70,9 +72,11 @@ void EnterpriseProxyTabHelper::DidFinishNavigation(
   if (navigation_handle && navigation_handle->IsInPrimaryMainFrame() &&
       !navigation_handle->IsSameDocument()) {
     const int64_t finished_id = navigation_handle->GetNavigationId();
+#if BUILDFLAG(ENTERPRISE_PROXY)
     if (error_service_) {
       error_service_->RemoveDisguisedError(finished_id);
     }
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
     if (active_navigation_id_ == finished_id) {
       active_navigation_id_ = 0;
       active_navigation_url_ = GURL();
@@ -86,6 +90,7 @@ void EnterpriseProxyTabHelper::DidFinishNavigation(
 void EnterpriseProxyTabHelper::OnDisguisedErrorRecorded(
     int64_t navigation_id,
     const EnterpriseProxyErrorData& error_data) {
+#if BUILDFLAG(ENTERPRISE_PROXY)
   if (!IsStaticErrorPageRedirectEnabled() || navigation_id == 0 ||
       navigation_id != active_navigation_id_ || !error_service_) {
     return;
@@ -134,16 +139,20 @@ void EnterpriseProxyTabHelper::OnDisguisedErrorRecorded(
       base::BindOnce(&EnterpriseProxyTabHelper::RedirectToStaticErrorPage,
                      weak_ptr_factory_.GetWeakPtr(), navigation_id,
                      target_url));
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 void EnterpriseProxyTabHelper::OnEnterpriseProxyErrorServiceShuttingDown() {
+#if BUILDFLAG(ENTERPRISE_PROXY)
   error_service_observation_.Reset();
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
   error_service_ = nullptr;
 }
 
 void EnterpriseProxyTabHelper::RedirectToStaticErrorPage(
     int64_t failed_navigation_id,
     const GURL& redirect_url) {
+#if BUILDFLAG(ENTERPRISE_PROXY)
   if (!web_contents() || active_navigation_id_ != failed_navigation_id) {
     RecordStaticErrorPageRedirectOutcome(
         SecureGatewayStaticErrorPageRedirectOutcome::kCanceledBeforeRedirect);
@@ -182,6 +191,7 @@ void EnterpriseProxyTabHelper::RedirectToStaticErrorPage(
     RecordStaticErrorPageRedirectOutcome(
         SecureGatewayStaticErrorPageRedirectOutcome::kCanceledBeforeRedirect);
   }
+#endif  // BUILDFLAG(ENTERPRISE_PROXY)
 }
 
 void EnterpriseProxyTabHelper::SignIn() {

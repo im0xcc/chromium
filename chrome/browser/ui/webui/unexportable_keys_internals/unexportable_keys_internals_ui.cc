@@ -12,6 +12,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/bound_session_credentials/unexportable_key_provider_config.h"
 #include "chrome/browser/signin/bound_session_credentials/unexportable_key_service_factory.h"
+#include "components/signin/public/base/signin_buildflags.h"
 #include "chrome/browser/ui/webui/unexportable_keys_internals/unexportable_keys_internals_handler.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/unexportable_keys_internals_resources.h"
@@ -24,8 +25,12 @@
 
 bool UnexportableKeysInternalsUIConfig::IsWebUIEnabled(
     content::BrowserContext* browser_context) {
+#if BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
   return base::FeatureList::IsEnabled(
       unexportable_keys::kUnexportableKeyDeletion);
+#else
+  return false;
+#endif
 }
 
 UnexportableKeysInternalsUI::UnexportableKeysInternalsUI(content::WebUI* web_ui)
@@ -48,10 +53,16 @@ void UnexportableKeysInternalsUI::BindInterface(
 void UnexportableKeysInternalsUI::CreateUnexportableKeysInternalsHandler(
     mojo::PendingReceiver<unexportable_keys_internals::mojom::PageHandler>
         receiver) {
+#if BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
   page_handler_ = std::make_unique<UnexportableKeysInternalsHandler>(
       std::move(receiver),
       UnexportableKeyServiceFactory::CreateForGarbageCollection(
           unexportable_keys::GetDefaultConfig()));
+#else
+  page_handler_ =
+      std::make_unique<UnexportableKeysInternalsHandler>(std::move(receiver),
+                                                         nullptr);
+#endif
 }
 
 WEB_UI_CONTROLLER_TYPE_IMPL(UnexportableKeysInternalsUI)
